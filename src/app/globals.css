@@ -1,26 +1,70 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Firasta Safar design tokens.
+ * Brand colours come from the official logo (PROJECT_BRIEF.md, Section 2).
+ * Components must use these tokens (bg-ocean, text-charcoal, …), never raw hex values.
+ */
+@theme {
+  /* Primary brand colours */
+  --color-ocean: #307995;
+  --color-ocean-dark: #245d73;
+  --color-ocean-deep: #1b4657;
+  --color-nature: #047052;
+  --color-nature-dark: #035840;
+  --color-sunshine: #d09a21;
+  --color-sunshine-dark: #b0811a;
+  --color-adventure: #c53925;
+  --color-adventure-dark: #a32e1e;
+
+  /* Supporting colours */
+  --color-white: #ffffff;
+  --color-charcoal: #252525;
+  --color-surface: #f7f8f7;
+  --color-muted: #858585;
+  --color-line: #e4e7e5;
+
+  /* Typography (font variables are set by next/font in the root layout) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-manrope), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Shape and depth */
+  --radius-card: 1.25rem;
+  --shadow-card: 0 1px 2px rgb(37 37 37 / 0.06), 0 8px 24px -12px rgb(37 37 37 / 0.18);
+  --shadow-card-hover: 0 2px 4px rgb(37 37 37 / 0.06), 0 20px 40px -16px rgb(37 37 37 / 0.28);
+  --shadow-float: 0 24px 60px -20px rgb(27 70 87 / 0.45);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    @apply bg-white font-sans text-charcoal antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading tracking-tight;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ocean;
+  }
+
+  /* Native date picker icon: keep it visible on light fields */
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
