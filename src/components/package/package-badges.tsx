@@ -1,6 +1,6 @@
 import { Clock, Sparkles } from "lucide-react";
 import type { TourPackage } from "@/data/types";
-import { durationLabel } from "@/lib/package-params";
+import { DETAILS_ON_ENQUIRY, durationLabel } from "@/lib/package-params";
 import { cn } from "@/lib/utils";
 
 const themeColour: Record<string, string> = {
@@ -22,7 +22,7 @@ export function PackageBadges({
     <ul className={cn("flex flex-wrap gap-1.5", className)} aria-label="Package details">
       <li className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-charcoal ring-1 ring-line">
         <Clock className="size-3.5 text-ocean" aria-hidden />
-        {durationLabel(pkg.durationNights, pkg.durationDays)}
+        {durationLabel(pkg.durationNights, pkg.durationDays) ?? DETAILS_ON_ENQUIRY}
       </li>
       {pkg.themes.map((theme) => (
         <li key={theme} className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", themeColour[theme])}>

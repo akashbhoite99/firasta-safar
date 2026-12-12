@@ -26,7 +26,7 @@ const companyLinks = [
 const legalLinks = [
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Use", href: "/terms" },
-  { label: "Cancellation Policy", href: "/cancellation-policy" },
+  // Cancellation and payment policies aren't published yet: add their links once the owner supplies them.
 ];
 
 const socials = [

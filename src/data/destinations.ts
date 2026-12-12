@@ -135,6 +135,19 @@ export const destinations: Destination[] = [
     featured: true,
   },
   {
+    slug: "kerala",
+    name: "Kerala",
+    state: "Kerala",
+    region: "india",
+    offersPackages: true,
+    tagline: "Tour packages planned with our team",
+    description:
+      "Kerala tour packages planned around your dates. Enquire and we'll share the duration, itinerary and what's included.",
+    // Generic photo: it doesn't show a specific place in Kerala.
+    image: { src: photos.forest, alt: "Sunlight streaming through a dense green forest" },
+    featured: false,
+  },
+  {
     slug: "andaman",
     name: "Andaman",
     state: "Andaman & Nicobar Islands",

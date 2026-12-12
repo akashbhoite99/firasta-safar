@@ -17,7 +17,7 @@ export function PackageGallery({ images, title }: { images: ImageAsset[]; title:
             key={image.src + i}
             className={cn(
               "relative aspect-[4/3] w-[85%] shrink-0 snap-start overflow-hidden rounded-2xl sm:aspect-auto sm:w-auto",
-              i === 0 && "sm:col-span-2 sm:row-span-2",
+              i === 0 && (shown.length === 1 ? "w-full sm:col-span-4 sm:row-span-2" : "sm:col-span-2 sm:row-span-2"),
               i === 1 && "sm:col-span-2",
             )}
           >
@@ -26,7 +26,7 @@ export function PackageGallery({ images, title }: { images: ImageAsset[]; title:
               alt={image.alt}
               fill
               preload={i === 0}
-              sizes={i === 0 ? "(min-width: 640px) 50vw, 85vw" : "(min-width: 640px) 25vw, 85vw"}
+              sizes={i === 0 ? (shown.length === 1 ? "100vw" : "(min-width: 640px) 50vw, 85vw") : "(min-width: 640px) 25vw, 85vw"}
               className="object-cover"
             />
           </div>

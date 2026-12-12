@@ -6,7 +6,7 @@ import { CalendarDays, ChevronRight, MapPin } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { VISA_NOTE } from "@/data/notices";
 import { getPackage, getPackageSlugs, getRelatedPackages, getStaysNearPackage } from "@/lib/data";
-import { durationLabel } from "@/lib/package-params";
+import { DETAILS_ON_ENQUIRY, durationLabel } from "@/lib/package-params";
 import { packageFaq } from "@/lib/package-faq";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -28,8 +28,9 @@ export async function generateMetadata({ params }: PageProps<"/packages/[slug]">
   const { slug } = await params;
   const pkg = await getPackage(slug);
   if (!pkg) return { title: "Package not found" };
+  const duration = durationLabel(pkg.durationNights, pkg.durationDays);
   return {
-    title: `${pkg.title} (${durationLabel(pkg.durationNights, pkg.durationDays)})`,
+    title: duration ? `${pkg.title} (${duration})` : pkg.title,
     description: pkg.summary,
     alternates: { canonical: `/packages/${slug}` },
     openGraph: { images: [{ url: pkg.images[0].src, alt: pkg.images[0].alt }] },
@@ -60,7 +61,7 @@ async function PackageDetail({ params }: { params: Params }) {
     name: pkg.title,
     description: pkg.summary,
     touristType: pkg.themes,
-    itinerary: pkg.places.map((name) => ({ "@type": "Place", name })),
+    ...(pkg.places.length ? { itinerary: pkg.places.map((name) => ({ "@type": "Place", name })) } : {}),
     provider: { "@type": "TravelAgency", name: siteConfig.name, telephone: siteConfig.contact.phone },
   };
 
@@ -102,7 +103,7 @@ async function PackageDetail({ params }: { params: Params }) {
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-charcoal/75">
             <span className="flex items-center gap-1.5">
               <MapPin className="size-4 text-ocean" aria-hidden />
-              {pkg.places.join(" · ")}
+              {pkg.places.length ? pkg.places.join(" · ") : pkg.destinationNames.join(" · ")}
             </span>
             {pkg.season && (
               <span className="flex items-center gap-1.5">
@@ -132,6 +133,16 @@ async function PackageDetail({ params }: { params: Params }) {
               </DetailSection>
             )}
 
+            {pkg.detailsOnEnquiry ? (
+              <DetailSection id="details" title={DETAILS_ON_ENQUIRY}>
+                <div className="rounded-2xl bg-sunshine/10 p-5">
+                  <p className="text-charcoal/85">
+                    The duration, itinerary, hotels and what&apos;s included are shared when you enquire. Call, WhatsApp
+                    or send the enquiry form and our team will send you the details for your dates.
+                  </p>
+                </div>
+              </DetailSection>
+            ) : (
             <DetailSection id="inclusions" title="What's included">
               <div className="grid gap-8 sm:grid-cols-2">
                 <div>
@@ -158,6 +169,7 @@ async function PackageDetail({ params }: { params: Params }) {
                 </div>
               )}
             </DetailSection>
+            )}
 
             {pkg.itinerary.length > 0 && (
               <DetailSection id="itinerary" title="Day-by-day itinerary">
@@ -190,8 +202,14 @@ async function PackageDetail({ params }: { params: Params }) {
                 <>
                   <PackagePrice pkg={pkg} size="lg" />
                   <p className="mt-2 text-sm text-charcoal/70">
-                    {durationLabel(pkg.durationNights, pkg.durationDays)} · {pkg.places.slice(0, 3).join(", ")}
-                    {pkg.places.length > 3 ? " and more" : ""}
+                    {durationLabel(pkg.durationNights, pkg.durationDays) && pkg.places.length ? (
+                      <>
+                        {durationLabel(pkg.durationNights, pkg.durationDays)} · {pkg.places.slice(0, 3).join(", ")}
+                        {pkg.places.length > 3 ? " and more" : ""}
+                      </>
+                    ) : (
+                      DETAILS_ON_ENQUIRY
+                    )}
                   </p>
                 </>
               }

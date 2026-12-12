@@ -30,7 +30,7 @@ export const siteConfig = {
     email: "hello@firastasafar.com",
     phone: "+91 9546035333",
     phoneHref: `tel:+${PHONE_DIGITS}`,
-    /** WhatsApp uses the same number as calls unless the owner says otherwise */
+    /** Confirmed by the owner: WhatsApp uses the same number as calls */
     whatsappNumber: PHONE_DIGITS,
     hours: "Every day, 9 am – 9 pm IST",
     address: "Mumbai, Maharashtra, India",

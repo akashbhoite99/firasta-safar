@@ -41,7 +41,7 @@ export function PackageCard({
         </h3>
         <p className="mb-4 mt-1 flex items-start gap-1.5 text-sm text-charcoal/70">
           <MapPin className="mt-0.5 size-4 shrink-0 text-ocean" aria-hidden />
-          {pkg.places.join(" · ")}
+          {pkg.places.length ? pkg.places.join(" · ") : "Itinerary shared when you enquire"}
         </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">

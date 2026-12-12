@@ -242,7 +242,7 @@ async function StayDetail({ params, searchParams }: { params: Params; searchPara
               </DetailSection>
             )}
 
-            <DetailSection id="policies" title="House rules and policies">
+            <DetailSection id="policies" title="House rules">
               <div className="mb-5 grid grid-cols-2 gap-4 sm:max-w-md">
                 <div className="rounded-2xl bg-surface p-4">
                   <Clock className="size-5 text-ocean" aria-hidden />
@@ -256,7 +256,7 @@ async function StayDetail({ params, searchParams }: { params: Params; searchPara
                 </div>
               </div>
               <IconList
-                items={[...(details?.houseRules ?? []), stayPolicies.idNote, stayPolicies.cancellation]}
+                items={[...(details?.houseRules ?? []), stayPolicies.idNote]}
                 icon="info"
               />
             </DetailSection>

@@ -271,13 +271,17 @@ export async function searchPackages(filters: PackageFilters): Promise<PackageSe
   const matches = packages.map(withDestinations).filter((p) => {
     if (filters.destination && !p.destinationSlugs.includes(filters.destination)) return false;
     if (filters.region && p.region !== filters.region) return false;
-    if (durations.length && !durations.some((d) => p.durationNights >= d.min && p.durationNights <= d.max)) return false;
+    const nights = p.durationNights;
+    // Packages without a confirmed duration don't match a duration filter.
+    if (durations.length && (nights === null || !durations.some((d) => nights >= d.min && nights <= d.max))) return false;
     if (filters.minPrice !== null && p.priceFrom < filters.minPrice) return false;
     if (filters.maxPrice !== null && p.priceFrom > filters.maxPrice) return false;
     if (themeLabels.length && !themeLabels.some((t) => p.themes.includes(t))) return false;
     return true;
   });
 
+  // Unknown durations sort after known ones, whichever direction is chosen.
+  const nightsOrLast = (p: TourPackage, dir: 1 | -1) => p.durationNights ?? dir * Infinity;
   const sorted = matches.sort((a, b) => {
     switch (filters.sort) {
       case "price-asc":
@@ -285,13 +289,18 @@ export async function searchPackages(filters: PackageFilters): Promise<PackageSe
       case "price-desc":
         return b.priceFrom - a.priceFrom;
       case "duration-asc":
-        return a.durationNights - b.durationNights || a.priceFrom - b.priceFrom;
+        return byNumber(nightsOrLast(a, 1), nightsOrLast(b, 1)) || a.priceFrom - b.priceFrom;
       case "duration-desc":
-        return b.durationNights - a.durationNights || a.priceFrom - b.priceFrom;
+        return byNumber(nightsOrLast(b, -1), nightsOrLast(a, -1)) || a.priceFrom - b.priceFrom;
       default:
         return Number(b.featured) - Number(a.featured);
     }
   });
 
   return { packages: sorted, total: sorted.length };
+}
+
+/** Compares numbers, treating equal infinities as equal (plain subtraction would give NaN) */
+function byNumber(a: number, b: number) {
+  return a === b ? 0 : a - b;
 }

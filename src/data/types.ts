@@ -168,8 +168,9 @@ export type TourPackage = {
   destinationSlugs: string[];
   /** Places visited, in order, as shown to travellers */
   places: string[];
-  durationNights: number;
-  durationDays: number;
+  /** null while the owner hasn't confirmed the duration */
+  durationNights: number | null;
+  durationDays: number | null;
   themes: PackageTheme[];
   /** Extra descriptive tags that aren't filterable themes, e.g. "Offbeat" */
   tags: string[];
@@ -193,6 +194,11 @@ export type TourPackage = {
   limitedSlots: boolean;
   images: ImageAsset[];
   featured: boolean;
+  /**
+   * Only the starting price is known: the page shows "Details on enquiry" instead of duration,
+   * places, inclusions and itinerary, and the images are generic.
+   */
+  detailsOnEnquiry: boolean;
 };
 
 /** Package enquiry as stored. Mirrors a future Supabase `enquiries` table. */

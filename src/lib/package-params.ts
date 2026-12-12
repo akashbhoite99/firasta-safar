@@ -112,6 +112,9 @@ export function activePackageFilterCount(filters: PackageFilters) {
 }
 
 /** "5N/6D" */
-export function durationLabel(nights: number, days: number) {
-  return `${nights}N/${days}D`;
+/** "5N/6D", or null while the duration isn't confirmed */
+export function durationLabel(nights: number | null, days: number | null) {
+  return nights === null || days === null ? null : `${nights}N/${days}D`;
 }
+
+export const DETAILS_ON_ENQUIRY = "Details on enquiry";
