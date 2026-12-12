@@ -12,7 +12,7 @@ const pillars = [
   {
     Icon: ShieldCheck,
     title: "Clear, honest pricing",
-    text: "See the full price, taxes included, before you book. No surprises at checkout.",
+    text: "Starting prices are shown upfront, and we confirm your full quote with you when you enquire.",
     tone: "text-nature bg-nature/10",
   },
   {

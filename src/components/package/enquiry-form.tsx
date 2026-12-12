@@ -4,7 +4,7 @@ import { useActionState, useMemo, useState, type FormEvent, type ReactNode } fro
 import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
 import { whatsappHref } from "@/config/site";
-import { useToday } from "@/lib/dates";
+import { addDays, useToday } from "@/lib/dates";
 import {
   EMPTY_ENQUIRY,
   ENQUIRY_LIMITS,
@@ -13,6 +13,7 @@ import {
   validateEnquiry,
   type EnquiryErrors,
   type EnquiryField,
+  type EnquiryMode,
   type EnquiryValues,
 } from "@/lib/enquiry";
 import { buttonClasses } from "@/components/ui/button";
@@ -34,7 +35,8 @@ function useUpcomingMonths() {
 }
 
 /**
- * Enquiry form for a package or destination. Checks the fields in the browser, then the server
+ * Enquiry form for a package, destination, stay or general contact.
+ * Stays ("dates" mode) ask for preferred check-in and check-out dates; others ask for a travel month. Checks the fields in the browser, then the server
  * action checks them again and stores the enquiry. On success it offers to send the same details
  * on WhatsApp, so the enquiry reaches the team even before a database is connected.
  */
@@ -42,6 +44,9 @@ export function EnquiryForm({
   subject,
   packageSlug,
   destinationSlug,
+  propertySlug,
+  maxGuests,
+  initial,
   idPrefix = "enquiry",
   onDone,
 }: {
@@ -49,14 +54,24 @@ export function EnquiryForm({
   subject: string;
   packageSlug?: string;
   destinationSlug?: string;
+  /** Turns on "dates" mode for a stay enquiry */
+  propertySlug?: string;
+  /** Shows a note (not an error) when more guests are entered than the stay sleeps */
+  maxGuests?: number;
+  /** Starting values, e.g. dates and guests carried over from search */
+  initial?: Partial<EnquiryValues>;
   idPrefix?: string;
   /** Shows a "Close" button on the thank-you screen (used in the dialog) */
   onDone?: () => void;
 }) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
-  const [values, setValues] = useState<EnquiryValues>(EMPTY_ENQUIRY);
+  const mode: EnquiryMode = propertySlug ? "dates" : "month";
+  const [values, setValues] = useState<EnquiryValues>({ ...EMPTY_ENQUIRY, ...initial });
   const [clientErrors, setClientErrors] = useState<EnquiryErrors | null>(null);
   const months = useUpcomingMonths();
+  const today = useToday();
+  const guests = (Number(values.adults) || 0) + (Number(values.children) || 0);
+  const overCapacity = maxGuests !== undefined && guests > maxGuests;
 
   const errors = clientErrors ?? state.errors;
   const set = (field: EnquiryField) => (value: string) => {
@@ -65,7 +80,7 @@ export function EnquiryForm({
   };
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
-    const found = validateEnquiry(values);
+    const found = validateEnquiry(values, mode, today);
     const hasErrors = Object.values(found).some(Boolean);
     setClientErrors(hasErrors ? found : null);
     if (hasErrors) {
@@ -85,7 +100,7 @@ export function EnquiryForm({
           WhatsApp.
         </p>
         <a
-          href={whatsappHref(enquiryWhatsAppMessage(subject, state.values))}
+          href={whatsappHref(enquiryWhatsAppMessage(subject, state.values, mode))}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClasses("secondary", "md", "mt-5 w-full")}
@@ -110,6 +125,7 @@ export function EnquiryForm({
     <form action={formAction} onSubmit={onSubmit} noValidate className="space-y-4">
       {packageSlug && <input type="hidden" name="packageSlug" value={packageSlug} />}
       {destinationSlug && <input type="hidden" name="destinationSlug" value={destinationSlug} />}
+      {propertySlug && <input type="hidden" name="propertySlug" value={propertySlug} />}
       {/* Hidden from people; bots that fill it in are ignored */}
       <div className="hidden" aria-hidden>
         <label>
@@ -162,6 +178,8 @@ export function EnquiryForm({
         </Field>
       </div>
 
+      {mode === "month" ? (
+        <>
       <Field id={id("travelMonth")} label="Preferred travel month" error={errors.travelMonth}>
         <select
           id={id("travelMonth")}
@@ -181,6 +199,44 @@ export function EnquiryForm({
           ))}
         </select>
       </Field>
+        </>
+      ) : (
+        <>
+      <div className="grid grid-cols-2 gap-4">
+        <Field id={id("checkin")} label="Check-in" error={errors.checkin}>
+          <input
+            id={id("checkin")}
+            name="checkin"
+            type="date"
+            min={today}
+            value={values.checkin}
+            onChange={(e) => {
+              const v = e.target.value;
+              set("checkin")(v);
+              if (v && (!values.checkout || values.checkout <= v)) set("checkout")(addDays(v, 1));
+            }}
+            aria-invalid={Boolean(errors.checkin)}
+            aria-describedby={errors.checkin ? `${id("checkin")}-error` : undefined}
+            className={cn(field, "border-line")}
+          />
+        </Field>
+        <Field id={id("checkout")} label="Check-out" error={errors.checkout}>
+          <input
+            id={id("checkout")}
+            name="checkout"
+            type="date"
+            min={values.checkin ? addDays(values.checkin, 1) : today}
+            value={values.checkout}
+            onChange={(e) => set("checkout")(e.target.value)}
+            aria-invalid={Boolean(errors.checkout)}
+            aria-describedby={errors.checkout ? `${id("checkout")}-error` : undefined}
+            className={cn(field, "border-line")}
+          />
+        </Field>
+      </div>
+      <p className="-mt-2 text-xs text-charcoal/60">Preferred dates, optional. We&apos;ll check them and get back to you.</p>
+        </>
+      )}
 
       <div className="grid grid-cols-2 gap-4">
         <Field id={id("adults")} label="Adults" error={errors.adults}>
@@ -214,6 +270,12 @@ export function EnquiryForm({
           />
         </Field>
       </div>
+
+      {overCapacity && (
+        <p className="-mt-2 rounded-xl bg-sunshine/15 px-3 py-2 text-sm text-charcoal">
+          This stay sleeps up to {maxGuests}. You can still send your enquiry and we&apos;ll suggest options.
+        </p>
+      )}
 
       <Field id={id("message")} label="Message (optional)" error={errors.message}>
         <textarea

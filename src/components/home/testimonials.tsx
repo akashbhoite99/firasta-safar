@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Quote } from "lucide-react";
+import { reviewsConfig, SAMPLE_REVIEWS_LABEL } from "@/config/reviews";
 import type { Property, Testimonial } from "@/data/types";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -9,6 +10,7 @@ import { cn, initials } from "@/lib/utils";
 const avatarTones = ["bg-ocean text-white", "bg-nature text-white", "bg-sunshine text-charcoal", "bg-adventure text-white"];
 
 export function Testimonials({ testimonials }: { testimonials: (Testimonial & { property: Property | null })[] }) {
+  if (!reviewsConfig.show || testimonials.length === 0) return null;
   return (
     <section aria-labelledby="testimonials-heading" className="py-16 sm:py-20">
       <Container>
@@ -19,6 +21,13 @@ export function Testimonials({ testimonials }: { testimonials: (Testimonial & { 
           title="Loved by travellers across India"
           description="What our guests say after they come home."
         />
+        {reviewsConfig.isSample && (
+          <p className="-mt-4 mb-8 text-center">
+            <span className="inline-flex rounded-full bg-sunshine/15 px-3 py-1 text-xs font-semibold text-charcoal">
+              {SAMPLE_REVIEWS_LABEL}
+            </span>
+          </p>
+        )}
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {testimonials.map((t, i) => (
             <li key={t.id} className="min-w-0">

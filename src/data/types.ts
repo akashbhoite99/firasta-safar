@@ -40,7 +40,7 @@ export type Property = {
   shortDescription: string;
   description: string;
   images: ImageAsset[];
-  /** Base price per night in INR, before taxes */
+  /** Starting price per night in INR, shown as "Starting from". The final quote is confirmed on enquiry. */
   pricePerNight: number;
   maxGuests: number;
   bedrooms: number;
@@ -52,14 +52,38 @@ export type Property = {
   featured: boolean;
 };
 
+export type Room = {
+  name: string;
+  beds: string;
+  bathroom: "Attached" | "Shared";
+  features: string[];
+};
+
+export type Host = {
+  name: string;
+  /** e.g. "Owner" or "Caretaker" */
+  role: string;
+  languages: string[];
+  /** Year the host started hosting with us */
+  hostingSince: number;
+  about: string;
+};
+
 /**
- * A period when a property can't be booked. `start` is the first booked night and `end` is the
- * checkout day (exclusive), both ISO dates. Mirrors a future Supabase `blocked_dates` table.
+ * Extra content for a stay's detail page. Kept apart from `Property` so listing pages stay light.
+ * Mirrors a future Supabase `property_details` table.
  */
-export type BlockedDateRange = {
+export type PropertyDetails = {
   propertyId: string;
-  start: string;
-  end: string;
+  rooms: Room[];
+  host: Host;
+  houseRules: string[];
+  nearby: { name: string; distance: string }[];
+  /** Property-specific questions; general ones are added automatically */
+  faqs: { question: string; answer: string }[];
+  /** Override the site-wide default times, e.g. "1 pm" */
+  checkInTime?: string;
+  checkOutTime?: string;
 };
 
 export type Region = "india" | "international";
@@ -175,14 +199,20 @@ export type TourPackage = {
 export type Enquiry = {
   id: string;
   createdAt: string; // ISO timestamp
-  /** Package slug, or null for a general or destination enquiry */
+  /** Package slug, or null for a general, destination or stay enquiry */
   packageSlug: string | null;
+  /** Stay (property) slug for stay enquiries */
+  propertySlug: string | null;
   /** What the enquiry is about, e.g. the package title or "Bali" */
   subject: string;
   name: string;
   phone: string;
   email: string | null;
-  travelMonth: string;
+  /** "YYYY-MM" or "flexible"; null when exact dates were given */
+  travelMonth: string | null;
+  /** Preferred dates for stay enquiries (not a reservation) */
+  checkin: string | null;
+  checkout: string | null;
   adults: number;
   children: number;
   message: string;

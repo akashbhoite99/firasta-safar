@@ -58,7 +58,7 @@ export const testimonials: Testimonial[] = [
     city: "Hyderabad",
     rating: 5,
     quote:
-      "The haveli in Udaipur was pure romance. Rooftop dinners facing the City Palace, and the booking took less than five minutes.",
+      "The haveli in Udaipur was pure romance. Rooftop dinners facing the City Palace, and planning the trip took one short call.",
     propertySlug: "pichola-haveli-udaipur",
     stayMonth: "November 2026",
   },

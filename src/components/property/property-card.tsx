@@ -10,8 +10,6 @@ import { WishlistButton } from "./wishlist-button";
 type Props = {
   property: Property;
   className?: string;
-  /** When dates are chosen, show the total for the stay as well as the nightly rate */
-  nights?: number | null;
   /** Query string (e.g. "?checkin=…") carried onto the property page */
   tripQuery?: string;
   sizes?: string;
@@ -20,7 +18,6 @@ type Props = {
 export function PropertyCard({
   property,
   className,
-  nights,
   tripQuery = "",
   sizes = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 85vw",
 }: Props) {
@@ -73,15 +70,11 @@ export function PropertyCard({
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
           <div>
+            <p className="text-sm text-charcoal/60">Starting from</p>
             <p className="whitespace-nowrap">
               <span className="text-xl font-bold text-ocean-deep">{formatINR(property.pricePerNight)}</span>
               <span className="text-sm text-charcoal/60"> / night</span>
             </p>
-            {nights ? (
-              <p className="text-sm text-charcoal/70">
-                {formatINR(property.pricePerNight * nights)} for {pluralize(nights, "night")} before taxes
-              </p>
-            ) : null}
           </div>
           <span
             aria-hidden

@@ -53,6 +53,6 @@ export function whatsappHref(message: string) {
 
 export const accountNav: NavItem[] = [
   { label: "My account", href: "/account" },
-  { label: "My bookings", href: "/account/bookings" },
+  { label: "My enquiries", href: "/account/enquiries" },
   { label: "Wishlist", href: "/account/wishlist" },
 ];

@@ -81,8 +81,8 @@ export function Header({ variant = "solid" }: HeaderProps) {
           >
             List Your Property
           </Link>
-          <Link href="/stays" className={buttonClasses("primary", "sm", "max-sm:hidden")}>
-            Book Now
+          <Link href="/contact" className={buttonClasses("primary", "sm", "max-sm:hidden")}>
+            Enquire Now
           </Link>
           <div className="hidden lg:block">
             <ProfileMenu />
@@ -220,8 +220,8 @@ function MobileMenu({ open, onNavigate }: { open: boolean; onNavigate: () => voi
             WhatsApp
           </a>
         </div>
-        <Link href="/stays" onClick={onNavigate} className={buttonClasses("primary", "lg", "mt-3 w-full")}>
-          Book Now
+        <Link href="/contact" onClick={onNavigate} className={buttonClasses("primary", "lg", "mt-3 w-full")}>
+          Enquire Now
         </Link>
       </nav>
     </div>

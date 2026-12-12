@@ -2,6 +2,7 @@
  * Stay search filters and how they are stored in the page address (URL query string).
  * Pure functions with no data access, so both server and client components can use them.
  */
+import { reviewsConfig } from "@/config/reviews";
 import type { PropertyCategory } from "@/data/types";
 
 export const PAGE_SIZE = 9;
@@ -102,7 +103,7 @@ export function parseStayFilters(params: RawSearchParams): StayFilters {
     maxPrice,
     types: toList(first(params.type), PROPERTY_TYPES.map((t) => t.slug)),
     amenities: toList(first(params.amenities), AMENITY_FILTERS.map((a) => a.slug)),
-    minRating: (RATING_OPTIONS as readonly number[]).includes(rating) ? rating : null,
+    minRating: reviewsConfig.show && (RATING_OPTIONS as readonly number[]).includes(rating) ? rating : null,
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortOption) : "recommended",
     view: first(params.view) === "map" ? "map" : "grid",
     show: toInt(first(params.show), PAGE_SIZE, 300) ?? PAGE_SIZE,
@@ -135,12 +136,6 @@ export function stayFiltersHref(basePath: string, filters: StayFilters, changes:
   const next = { ...filters, ...changes, ...(resetsPaging && !("show" in changes) ? { show: PAGE_SIZE } : {}) };
   const qs = serializeStayFilters(next);
   return qs ? `${basePath}?${qs}` : basePath;
-}
-
-export function countNights(checkin: string | null, checkout: string | null) {
-  if (!checkin || !checkout) return null;
-  const ms = Date.parse(`${checkout}T00:00:00Z`) - Date.parse(`${checkin}T00:00:00Z`);
-  return Math.round(ms / 86_400_000);
 }
 
 /** Query string that carries the trip details (dates, guests) onto a property page. */

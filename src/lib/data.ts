@@ -2,17 +2,17 @@
  * Data-access layer. Every page reads data through these functions, never from /data directly,
  * so switching from mock data to Supabase only changes this file.
  */
-import { blockedDates } from "@/data/availability";
 import { collections } from "@/data/collections";
 import { destinations } from "@/data/destinations";
 import { experiences } from "@/data/experiences";
 import { packages } from "@/data/packages";
+import { propertyDetails } from "@/data/property-details";
 import { weekendGetaways } from "@/data/getaways";
 import { properties } from "@/data/properties";
 import { testimonials } from "@/data/testimonials";
 import type { Destination, Property, Region, TourPackage, WeekendGetaway } from "@/data/types";
 import { DURATION_OPTIONS, PACKAGE_THEMES, type PackageFilters } from "@/lib/package-params";
-import { AMENITY_FILTERS, PROPERTY_TYPES, countNights, type StayFilters } from "@/lib/search-params";
+import { AMENITY_FILTERS, PROPERTY_TYPES, type StayFilters } from "@/lib/search-params";
 
 export type DestinationWithStats = Destination & {
   stayCount: number;
@@ -110,11 +110,6 @@ export async function getCollectionSlugs() {
   return collections.map((c) => c.slug);
 }
 
-/** Is the property free for every night from check-in up to (not including) check-out? */
-function isAvailable(propertyId: string, checkin: string, checkout: string) {
-  return !blockedDates.some((b) => b.propertyId === propertyId && checkin < b.end && b.start < checkout);
-}
-
 function matchesLocation(p: Property, query: string) {
   const q = query.toLowerCase();
   const destination = destinations.find((d) => d.slug === p.destinationSlug);
@@ -133,7 +128,6 @@ export type StaySearchResult = {
   total: number;
   /** Stays in scope before any filters, to tell "no stays here" apart from "no matches" */
   scopeTotal: number;
-  nights: number | null;
 };
 
 export async function searchStays(filters: StayFilters, scope: StaySearchScope = {}): Promise<StaySearchResult> {
@@ -154,7 +148,6 @@ export async function searchStays(filters: StayFilters, scope: StaySearchScope =
     if (typeLabels.length && !typeLabels.includes(p.category)) return false;
     if (!amenityGroups.every((group) => group.matches.some((name) => p.amenities.includes(name)))) return false;
     if (filters.minRating !== null && p.rating < filters.minRating) return false;
-    if (filters.checkin && filters.checkout && !isAvailable(p.id, filters.checkin, filters.checkout)) return false;
     return true;
   });
 
@@ -169,12 +162,35 @@ export async function searchStays(filters: StayFilters, scope: StaySearchScope =
     allMatches: sorted,
     total: sorted.length,
     scopeTotal: inScope.length,
-    nights: countNights(filters.checkin, filters.checkout),
   };
 }
 
 export async function getPopularDestinationLinks(limit = 6) {
   return destinations.slice(0, limit).map((d) => ({ label: d.name, href: `/destinations/${d.slug}` }));
+}
+
+/* ---------- Stay detail pages ---------- */
+
+export async function getProperty(slug: string): Promise<Property | null> {
+  return properties.find((p) => p.slug === slug) ?? null;
+}
+
+export async function getPropertySlugs() {
+  return properties.map((p) => p.slug);
+}
+
+export async function getPropertyDetails(propertyId: string) {
+  return propertyDetails.find((d) => d.propertyId === propertyId) ?? null;
+}
+
+/** Same destination first, then the same type, best rated first */
+export async function getSimilarProperties(property: Property, limit = 4): Promise<Property[]> {
+  const score = (p: Property) =>
+    (p.destinationSlug === property.destinationSlug ? 2 : 0) + (p.category === property.category ? 1 : 0);
+  return properties
+    .filter((p) => p.id !== property.id)
+    .sort((a, b) => score(b) - score(a) || b.rating - a.rating)
+    .slice(0, limit);
 }
 
 /* ---------- Tour packages ---------- */

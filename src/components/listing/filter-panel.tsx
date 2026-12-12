@@ -12,6 +12,7 @@ import {
   type StayFilters,
 } from "@/lib/search-params";
 import { cn, formatINR } from "@/lib/utils";
+import { reviewsConfig } from "@/config/reviews";
 import { useListing } from "./listing-provider";
 
 type Props = {
@@ -37,7 +38,8 @@ export function FilterPanel({ filters, basePath, showLocation = true }: Props) {
         </Section>
       )}
 
-      <Section title="Dates">
+      <Section title="Your dates">
+        <p className="-mt-1 mb-3 text-xs text-charcoal/60">Added to your enquiry. Dates don&apos;t filter stays.</p>
         <DatesInput
           key={`${filters.checkin}-${filters.checkout}`}
           checkin={filters.checkin}
@@ -104,6 +106,7 @@ export function FilterPanel({ filters, basePath, showLocation = true }: Props) {
         </div>
       </Section>
 
+      {reviewsConfig.show && (
       <Section title="Guest rating">
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Minimum guest rating">
           {[null, ...RATING_OPTIONS].map((value) => {
@@ -133,6 +136,7 @@ export function FilterPanel({ filters, basePath, showLocation = true }: Props) {
           })}
         </div>
       </Section>
+      )}
     </div>
   );
 }

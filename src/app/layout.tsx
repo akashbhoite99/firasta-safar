@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   keywords: [
-    "villa booking India",
+    "villa rental India",
     "holiday homes",
     "private pool villas",
     "luxury villas",

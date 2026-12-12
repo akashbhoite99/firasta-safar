@@ -9,7 +9,7 @@ const base =
   "inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-60 whitespace-nowrap";
 
 const variants: Record<Variant, string> = {
-  // Adventure Red: primary booking actions
+  // Adventure Red: primary actions (e.g. Enquire Now)
   primary: "bg-adventure text-white shadow-sm hover:bg-adventure-dark hover:shadow-md focus-visible:outline-adventure",
   // Nature Green: secondary actions
   secondary: "bg-nature text-white shadow-sm hover:bg-nature-dark focus-visible:outline-nature",

@@ -42,8 +42,9 @@ export async function StayListing({ searchParams, basePath, scope = {}, scopeLab
 
   const where = scopeLabel ?? (filters.location ? `“${filters.location}”` : null);
   const heading = `${pluralize(result.total, "stay")}${where ? ` in ${where}` : ""}`;
+  // Dates are the guest's preferred dates for an enquiry. They don't filter results: we never claim availability.
   const dateNote =
-    filters.checkin && filters.checkout ? ` available ${shortDate(filters.checkin)} – ${shortDate(filters.checkout)}` : "";
+    filters.checkin && filters.checkout ? `Your dates: ${shortDate(filters.checkin)} – ${shortDate(filters.checkout)}` : "";
 
   return (
     <ListingProvider>
@@ -105,7 +106,6 @@ export async function StayListing({ searchParams, basePath, scope = {}, scopeLab
                     <li key={property.id} className="flex min-w-0">
                       <PropertyCard
                         property={property}
-                        nights={result.nights}
                         tripQuery={trip}
                         className="w-full"
                         sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
@@ -165,7 +165,7 @@ function EmptyState({
         <>
           <h3 className="mt-5 text-xl font-bold text-ocean-deep">No stays match your filters</h3>
           <p className="mt-2 max-w-md text-charcoal/70">
-            Try different dates, widen your price range or remove a filter or two.
+            Try widening your price range or removing a filter or two.
           </p>
           <Link href={clearHref} scroll={false} replace className={buttonClasses("brand", "md", "mt-6")}>
             Clear all filters

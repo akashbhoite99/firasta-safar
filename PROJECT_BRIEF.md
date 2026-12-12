@@ -9,7 +9,7 @@ I want you to build a fully functional, modern, premium holiday home, villa, res
 
 Use these websites for design and functionality inspiration. Do not copy their branding, proprietary content, layouts or assets. Develop an original brand identity and user experience based on the Firasta Safar brand defined in Section 2.
 
-The objective is to create a premium travel marketplace where customers can discover, compare, explore and book holiday homes, luxury villas, private pool villas, resorts and unique stays across India.
+The objective is to create a premium travel marketplace where customers can discover, compare and explore holiday homes, luxury villas, private pool villas, resorts and unique stays across India.
 
 The website should look and feel like an established premium hospitality brand.
 
@@ -52,7 +52,7 @@ Create a distinctive, modern and premium travel marketplace brand identity for F
 Official Brand Name: Firasta Safar
 Official Tagline: Travel Beyond Borders.
 
-The website must consistently communicate the Firasta Safar brand identity across the homepage, navigation, property listings, booking pages, customer accounts, owner portal and admin interfaces.
+The website must consistently communicate the Firasta Safar brand identity across the homepage, navigation, property listings, enquiry pages, customer accounts, owner portal and admin interfaces.
 
 ## Brand Personality
 
@@ -88,7 +88,7 @@ Supporting Colours:
 1. Ocean Blue (`#307995`) – Main brand colour. Use for primary headings, navigation accents, links, selected states and footer backgrounds.
 2. Nature Green (`#047052`) – Supporting brand colour. Use for secondary buttons, nature-related content, success states and selected highlights.
 3. Sunshine Yellow (`#D09A21`) – Accent colour. Use sparingly for promotional highlights, badges, icons and special offers.
-4. Adventure Red (`#C53925`) – Action colour. Use for primary CTAs, booking actions and important promotional elements.
+4. Adventure Red (`#C53925`) – Action colour. Use for primary CTAs, enquiry actions and important promotional elements.
 5. White (`#FFFFFF`) – Main page backgrounds and clean content areas.
 6. Light Background (`#F7F8F7`) – Alternate section backgrounds and cards.
 7. Charcoal (`#252525`) – Body text and readable content.
@@ -149,7 +149,7 @@ The tagline should complement the main homepage headline rather than replace it.
 - Smooth hover interactions.
 - Elegant buttons using official brand colours.
 - Premium navigation.
-- Clean booking interfaces.
+- Clean enquiry interfaces.
 - Beautiful image galleries.
 - Consistent spacing and alignment.
 - Mobile-first responsive design.
@@ -176,7 +176,7 @@ Include:
 - List Your Property
 - Login / Sign Up
 - Profile menu
-- Book Now CTA (Adventure Red)
+- Enquire Now CTA (Adventure Red)
 
 The navigation should be responsive and include a mobile menu.
 
@@ -195,7 +195,7 @@ Tagline (shown alongside the heading, not replacing it):
 Supporting text:
 "Find extraordinary villas, holiday homes and unique escapes for your next memorable getaway."
 
-Include a prominent booking search interface with:
+Include a prominent search interface with:
 
 - Where are you going?
 - Check-in date
@@ -417,24 +417,20 @@ Examples:
 
 Show bedroom-wise information and available facilities.
 
-## Booking Widget
+## Enquiry Card
 
-Create a sticky booking card on desktop.
+Stays are sold by enquiry, not online booking. See Section 6.
+
+Create a sticky enquiry card on desktop.
 
 Include:
 
-- Price per night
-- Check-in date
-- Check-out date
-- Guest selector
-- Number of nights
-- Base price
-- Taxes and additional charges
-- Total price
-- Check availability button
-- Book Now button
+- "Starting from ₹X per night" (no taxes, totals or price calculator)
+- Call button
+- WhatsApp button
+- Enquire Now button that opens the enquiry form
 
-On mobile, provide an easy-to-access booking CTA.
+On mobile, show a fixed "Enquire Now" bar at the bottom of the screen.
 
 ## Additional Sections
 
@@ -450,47 +446,40 @@ On mobile, provide an easy-to-access booking CTA.
 
 ---
 
-# 6. BOOKING SYSTEM
+# 6. ENQUIRY SYSTEM
 
-Develop a complete booking flow.
+Stays (villas, holiday homes) are sold by **enquiry only**, the same way as tour packages (see PACKAGES_ADDENDUM.md). There is no online booking, checkout or payment step.
 
-Step 1: Select property.
+Stay pages get the same enquiry options as package pages:
 
-Step 2: Select check-in and check-out dates.
+- A sticky enquiry card on desktop.
+- A fixed "Enquire Now" bar on mobile.
+- A **Call** button using a phone link (tel:).
+- A **WhatsApp** button that opens a prefilled message naming the property, for example: "Hi Firasta Safar, I'm interested in <property name>. Please share details."
+- An **enquiry form** with:
+  - Name
+  - Phone
+  - Email (optional)
+  - Check-in date
+  - Check-out date
+  - Adults
+  - Children
+  - Message
 
-Step 3: Select number of guests.
+Validate every field in the browser and again on the server.
 
-Step 4: Check property availability.
+Phone and WhatsApp numbers come only from the central contact config (`src/config/site.ts`). Never hardcode them in components.
 
-Step 5: Display booking price breakdown.
+After a successful enquiry, show a simple "enquiry received" confirmation message on the same page. Do not build /checkout or /booking/confirmation.
 
-Step 6: Enter customer details.
+Save enquiries to mock data now, structured so Supabase can replace it later.
 
-Step 7: Confirm booking enquiry or proceed to payment-ready checkout.
+Rules:
 
-Booking details should include:
-
-- Property name
-- Customer name
-- Email
-- Phone number
-- Check-in
-- Check-out
-- Adults
-- Children
-- Number of nights
-- Price per night
-- Taxes
-- Additional charges
-- Total amount
-
-Create booking confirmation and booking status screens.
-
-Use mock booking data initially.
-
-Do not claim real availability or process real payments without backend integration.
-
-Keep the architecture ready for Razorpay or another payment gateway.
+- Do not claim availability. Dates in an enquiry are the guest's preferred dates, not a reservation.
+- Show the nightly price as "Starting from ₹X per night". Do not show taxes, totals or a price calculator.
+- Do not show "Book Now" buttons anywhere. Use "Enquire Now".
+- Payment-gateway integration is out of scope for now.
 
 ---
 
@@ -504,7 +493,7 @@ Include:
 - Login
 - Forgot password
 - My Profile
-- My Bookings
+- My Enquiries
 - Wishlist
 - Saved Properties
 - Account Settings
@@ -539,7 +528,7 @@ Include:
 Create an owner dashboard interface with:
 
 - My Properties
-- Booking Enquiries
+- Enquiries
 - Property Performance
 - Pricing Management
 - Profile Settings
@@ -556,11 +545,11 @@ Include:
 
 - Dashboard overview.
 - Total properties.
-- Total bookings.
+- Total enquiries.
 - Total customers.
 - Revenue overview using mock data.
 - Property management.
-- Booking management.
+- Enquiry management (/admin/enquiries).
 - Customer management.
 - Destination management.
 - Category management.
@@ -588,13 +577,11 @@ Create the following routes:
 - /login
 - /signup
 - /account
-- /account/bookings
+- /account/enquiries
 - /account/wishlist
-- /checkout
-- /booking/confirmation
 - /admin
 - /admin/properties
-- /admin/bookings
+- /admin/enquiries
 - /admin/customers
 
 ---
@@ -656,8 +643,7 @@ Implement:
 - Wishlist interactions.
 - Date selection.
 - Guest selection.
-- Price calculations.
-- Booking form validation.
+- Enquiry form validation.
 - Responsive mobile menu.
 - Interactive tabs and dropdowns.
 - Loading and empty states.
@@ -704,14 +690,11 @@ PHASE 2:
 PHASE 3:
 - Build property details pages.
 - Implement image galleries.
-- Add booking widgets.
-- Implement price calculations.
+- Add enquiry cards and the enquiry form.
 
 PHASE 4:
-- Build booking flow.
-- Add customer forms.
-- Add booking confirmation.
 - Implement wishlist.
+- Polish the enquiry experience across stays and packages.
 
 PHASE 5:
 - Build customer account pages.
@@ -732,7 +715,7 @@ PHASE 6:
 Important instructions:
 
 1. Do not build only a homepage or landing page.
-2. Build a complete multi-page travel booking marketplace.
+2. Build a complete multi-page travel marketplace (stays and tour packages sold by enquiry).
 3. Focus on premium visual design and excellent user experience.
 4. Use realistic Indian travel destinations and property content.
 5. Do not use generic placeholder text.
@@ -741,7 +724,7 @@ Important instructions:
 8. Do not introduce unnecessary dependencies.
 9. Do not leave broken links or unfinished sections.
 10. Do not overwrite working configurations unnecessarily.
-11. Keep Supabase and payment gateway integrations ready for future implementation.
+11. Keep Supabase integration ready for future implementation. Payment gateways are out of scope for now.
 12. Test the application before declaring the work complete.
 
 Start by inspecting the existing project, then implement only the phase I ask for.

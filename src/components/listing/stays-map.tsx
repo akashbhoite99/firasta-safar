@@ -1,5 +1,6 @@
 "use client";
 
+import { reviewsConfig } from "@/config/reviews";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
 import Image from "next/image";
@@ -68,7 +69,7 @@ export default function StaysMap({ stays }: { stays: MapStay[] }) {
                 <span>
                   <strong className="text-sm text-ocean-deep">{formatINR(s.price)}</strong> / night
                 </span>
-                <span className="font-semibold">★ {s.rating.toFixed(1)}</span>
+                {reviewsConfig.show && <span className="font-semibold">★ {s.rating.toFixed(1)}</span>}
               </span>
             </Link>
           </Popup>

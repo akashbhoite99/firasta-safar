@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { cn } from "@/lib/utils";
 import type { MapStay } from "./stays-map";
 
 // Leaflet needs the browser's window object, so the map only loads on the client.
@@ -11,9 +12,9 @@ const StaysMap = dynamic(() => import("./stays-map"), {
   ),
 });
 
-export function MapView({ stays }: { stays: MapStay[] }) {
+export function MapView({ stays, className }: { stays: MapStay[]; className?: string }) {
   return (
-    <div className="relative z-0 h-[65vh] min-h-[420px] overflow-hidden rounded-card ring-1 ring-line">
+    <div className={cn("relative z-0 overflow-hidden rounded-card ring-1 ring-line", className ?? "h-[65vh] min-h-[420px]")}>
       <StaysMap stays={stays} />
     </div>
   );

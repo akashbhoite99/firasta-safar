@@ -3,25 +3,35 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { MessageCircle, Phone, X } from "lucide-react";
 import { siteConfig, whatsappHref } from "@/config/site";
-import { packageWhatsAppMessage } from "@/lib/enquiry";
+import { packageWhatsAppMessage, type EnquiryValues } from "@/lib/enquiry";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { EnquiryForm } from "./enquiry-form";
 
-type Props = {
-  /** Package title, or a destination name for destination enquiries */
+type FormProps = {
+  /** Package title or stay name */
   subject: string;
   packageSlug?: string;
   destinationSlug?: string;
+  /** Stay enquiries ask for check-in and check-out dates */
+  propertySlug?: string;
+  maxGuests?: number;
+  initial?: Partial<EnquiryValues>;
+};
+
+type Props = FormProps & {
   /** Price and details shown at the top of the desktop card */
   summary?: ReactNode;
+  /** Short price shown in the mobile bar, e.g. "From ₹12,500 / night" */
+  barPrice?: ReactNode;
 };
 
 /**
- * Enquiry options for a package: a sticky card on desktop and a fixed "Enquire Now" bar on phones.
+ * Enquiry options for a package or stay: a sticky card on desktop and a fixed "Enquire Now" bar on phones.
  * Both open the same enquiry form in a dialog.
  */
-export function EnquiryActions({ subject, packageSlug, destinationSlug, summary }: Props) {
+export function EnquiryActions({ summary, barPrice, ...form }: Props) {
+  const { subject } = form;
   const [open, setOpen] = useState(false);
   const whatsapp = whatsappHref(packageWhatsAppMessage(subject));
 
@@ -69,36 +79,24 @@ export function EnquiryActions({ subject, packageSlug, destinationSlug, summary 
             <MessageCircle className="size-5" aria-hidden />
             <span className="sr-only">WhatsApp us</span>
           </a>
-          <button type="button" onClick={() => setOpen(true)} className={buttonClasses("primary", "lg", "flex-1")}>
+          {barPrice && <div className="min-w-0 flex-1 text-sm leading-tight">{barPrice}</div>}
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            className={buttonClasses("primary", "lg", barPrice ? "shrink-0 px-5" : "flex-1")}
+          >
             Enquire Now
           </button>
         </div>
       </div>
 
-      <EnquiryDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        subject={subject}
-        packageSlug={packageSlug}
-        destinationSlug={destinationSlug}
-      />
+      <EnquiryDialog open={open} onClose={() => setOpen(false)} {...form} />
     </>
   );
 }
 
-function EnquiryDialog({
-  open,
-  onClose,
-  subject,
-  packageSlug,
-  destinationSlug,
-}: {
-  open: boolean;
-  onClose: () => void;
-  subject: string;
-  packageSlug?: string;
-  destinationSlug?: string;
-}) {
+function EnquiryDialog({ open, onClose, ...form }: FormProps & { open: boolean; onClose: () => void }) {
+  const { subject } = form;
   const ref = useRef<HTMLDialogElement>(null);
   // The form remounts each time the dialog opens, so a finished enquiry starts fresh next time.
   const [session, setSession] = useState(0);
@@ -141,9 +139,7 @@ function EnquiryDialog({
         {open && (
           <EnquiryForm
             key={session}
-            subject={subject}
-            packageSlug={packageSlug}
-            destinationSlug={destinationSlug}
+            {...form}
             idPrefix="dialog-enquiry"
             onDone={() => ref.current?.close()}
           />

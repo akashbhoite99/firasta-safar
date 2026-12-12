@@ -20,7 +20,7 @@ const exploreLinks = [
 const companyLinks = [
   { label: "List Your Property", href: "/list-your-property" },
   { label: "Owner Dashboard", href: "/owner/dashboard" },
-  { label: "My Bookings", href: "/account/bookings" },
+  { label: "My Enquiries", href: "/account/enquiries" },
   { label: "Wishlist", href: "/account/wishlist" },
 ];
 
