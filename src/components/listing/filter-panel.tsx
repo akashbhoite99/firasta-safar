@@ -137,7 +137,7 @@ export function FilterPanel({ filters, basePath, showLocation = true }: Props) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <fieldset className="py-5 first:pt-0">
       <legend className="mb-3 font-heading text-sm font-bold text-ocean-deep">{title}</legend>
@@ -170,7 +170,7 @@ function StepButton({
   );
 }
 
-function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
+export function Checkbox({ label, checked, onChange }: { label: string; checked: boolean; onChange: () => void }) {
   return (
     <label className="flex cursor-pointer items-center gap-3 text-sm text-charcoal">
       <input
@@ -274,15 +274,24 @@ function DatesInput({
   );
 }
 
-function PriceRange({
+type PriceBounds = { min: number; max: number; step: number };
+
+/** Two-thumb price slider. Commits when the thumb is released (pointer, key or blur). */
+export function PriceRange({
   min,
   max,
   onCommit,
+  bounds = PRICE_BOUNDS,
+  unitLabel = "per night",
 }: {
   min: number | null;
   max: number | null;
   onCommit: (min: number | null, max: number | null) => void;
+  bounds?: PriceBounds;
+  /** Used in the slider labels, e.g. "Maximum price per night" */
+  unitLabel?: string;
 }) {
+  const PRICE_BOUNDS = bounds;
   const [low, setLow] = useState(min ?? PRICE_BOUNDS.min);
   const [high, setHigh] = useState(max ?? PRICE_BOUNDS.max);
   function commit() {
@@ -307,7 +316,7 @@ function PriceRange({
         <div className="absolute h-full rounded-full bg-ocean" style={{ left: `${left}%`, right: `${100 - right}%` }} />
         <input
           type="range"
-          aria-label="Minimum price per night"
+          aria-label={`Minimum price ${unitLabel}`}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
           step={PRICE_BOUNDS.step}
@@ -320,7 +329,7 @@ function PriceRange({
         />
         <input
           type="range"
-          aria-label="Maximum price per night"
+          aria-label={`Maximum price ${unitLabel}`}
           min={PRICE_BOUNDS.min}
           max={PRICE_BOUNDS.max}
           step={PRICE_BOUNDS.step}

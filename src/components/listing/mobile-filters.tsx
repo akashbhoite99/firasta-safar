@@ -1,29 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
-import type { StayFilters } from "@/lib/search-params";
 import { pluralize } from "@/lib/utils";
-import { FilterPanel } from "./filter-panel";
 import { useListing } from "./listing-provider";
 
-/** Filters button and full-screen filter sheet for screens narrower than the sidebar layout */
+/**
+ * Filters button and full-screen filter sheet for screens narrower than the sidebar layout.
+ * `children` is the filter panel (stays or packages); `noun` is used in "Show 3 packages".
+ */
 export function MobileFilters({
-  filters,
-  basePath,
-  showLocation,
   activeCount,
   total,
+  noun = "stay",
   clearHref,
+  children,
 }: {
-  filters: StayFilters;
-  basePath: string;
-  showLocation: boolean;
   activeCount: number;
   total: number;
+  noun?: string;
   clearHref: string;
+  children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
   const { isPending } = useListing();
@@ -76,14 +75,14 @@ export function MobileFilters({
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4 py-5">
-            <FilterPanel filters={filters} basePath={basePath} showLocation={showLocation} />
+            {children}
           </div>
           <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3">
             <Link href={clearHref} scroll={false} className="text-sm font-semibold text-charcoal underline">
               Clear all
             </Link>
             <button type="button" onClick={() => setOpen(false)} className={buttonClasses("brand", "md")}>
-              {isPending ? "Updating…" : `Show ${pluralize(total, "stay")}`}
+              {isPending ? "Updating…" : `Show ${pluralize(total, noun)}`}
             </button>
           </div>
         </div>

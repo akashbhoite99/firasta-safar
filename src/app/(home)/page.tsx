@@ -5,7 +5,9 @@ import {
   getDestinationNames,
   getExperiences,
   getFeaturedDestinations,
+  getFeaturedPackages,
   getFeaturedProperties,
+  getPackageDestinations,
   getTestimonials,
   getWeekendGetaways,
 } from "@/lib/data";
@@ -13,6 +15,7 @@ import { Hero } from "@/components/home/hero";
 import { BrandIntro } from "@/components/home/brand-intro";
 import { FeaturedDestinations } from "@/components/home/featured-destinations";
 import { FeaturedProperties } from "@/components/home/featured-properties";
+import { FeaturedPackages } from "@/components/home/featured-packages";
 import { CollectionsSection } from "@/components/home/collections-section";
 import { WeekendGetaways } from "@/components/home/weekend-getaways";
 import { ExperiencesSection } from "@/components/home/experiences-section";
@@ -22,16 +25,27 @@ import { OwnerCta } from "@/components/home/owner-cta";
 export const metadata: Metadata = {
   title: { absolute: `${siteConfig.name} | Luxury Villas & Holiday Homes in India` },
   description:
-    "Discover stays worth travelling for. Book handpicked private pool villas, holiday homes and boutique resorts in Lonavala, Alibaug, Goa, Coorg, Udaipur and more.",
+    "Handpicked villas and holiday homes in Lonavala, Alibaug, Goa, Coorg, Udaipur and more, plus tour packages to Kashmir, Andaman, Goa and beyond.",
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
-  const [destinationNames, destinations, featured, collections, getaways, experiences, testimonials] =
-    await Promise.all([
+  const [
+    destinationNames,
+    destinations,
+    featured,
+    featuredPackages,
+    packageDestinations,
+    collections,
+    getaways,
+    experiences,
+    testimonials,
+  ] = await Promise.all([
       getDestinationNames(),
       getFeaturedDestinations(),
       getFeaturedProperties(8),
+      getFeaturedPackages(4),
+      getPackageDestinations(),
       getCollections(),
       getWeekendGetaways(),
       getExperiences(),
@@ -46,7 +60,7 @@ export default async function HomePage() {
     description: siteConfig.description,
     url: siteConfig.url,
     logo: new URL(siteConfig.logo.src, siteConfig.url).toString(),
-    areaServed: "IN",
+    telephone: siteConfig.contact.phone,
     potentialAction: {
       "@type": "SearchAction",
       target: `${siteConfig.url}/stays?location={search_term_string}`,
@@ -60,10 +74,11 @@ export default async function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <Hero destinations={destinationNames} />
+      <Hero destinations={destinationNames} packageDestinations={packageDestinations} />
       <BrandIntro />
       <FeaturedDestinations destinations={destinations} />
       <FeaturedProperties properties={featured} />
+      <FeaturedPackages packages={featuredPackages} />
       <CollectionsSection collections={collections} />
       <WeekendGetaways getaways={getaways} />
       <ExperiencesSection experiences={experiences} />

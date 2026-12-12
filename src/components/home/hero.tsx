@@ -2,9 +2,16 @@ import Image from "next/image";
 import { siteConfig } from "@/config/site";
 import { photos } from "@/data/images";
 import { Container } from "@/components/ui/container";
-import { SearchBar } from "./search-bar";
+import type { Region } from "@/data/types";
+import { HeroSearch } from "./hero-search";
 
-export function Hero({ destinations }: { destinations: string[] }) {
+export function Hero({
+  destinations,
+  packageDestinations,
+}: {
+  destinations: string[];
+  packageDestinations: { slug: string; name: string; region: Region }[];
+}) {
   return (
     <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[640px] items-center sm:min-h-[720px] lg:min-h-[88vh]">
       <Image
@@ -31,12 +38,12 @@ export function Hero({ destinations }: { destinations: string[] }) {
             Discover Stays Worth Travelling For
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/90">
-            Find extraordinary villas, holiday homes and unique escapes for your next memorable getaway.
+            Find extraordinary villas and holiday homes, or let us plan the whole trip with a guided tour package in India or abroad.
           </p>
         </div>
 
         <div className="mt-10 max-w-6xl">
-          <SearchBar destinations={destinations} />
+          <HeroSearch destinations={destinations} packageDestinations={packageDestinations} />
         </div>
       </Container>
     </section>

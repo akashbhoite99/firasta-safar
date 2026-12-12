@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CircleUser, Menu, X } from "lucide-react";
-import { accountNav, mainNav } from "@/config/site";
+import { CircleUser, Menu, MessageCircle, Phone, X } from "lucide-react";
+import { accountNav, mainNav, siteConfig, whatsappHref } from "@/config/site";
+import { GENERAL_WHATSAPP_MESSAGE } from "@/lib/enquiry";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
@@ -66,6 +67,14 @@ export function Header({ variant = "solid" }: HeaderProps) {
         </nav>
 
         <div className="flex items-center gap-2">
+          <a
+            href={siteConfig.contact.phoneHref}
+            className="inline-flex size-10 items-center justify-center gap-2 rounded-full text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white 2xl:w-auto 2xl:px-3.5"
+          >
+            <Phone className="size-4.5" aria-hidden />
+            <span className="sr-only 2xl:not-sr-only">{siteConfig.contact.phone}</span>
+            <span className="sr-only 2xl:hidden">Call us</span>
+          </a>
           <Link
             href="/list-your-property"
             className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white xl:inline-flex"
@@ -196,7 +205,22 @@ function MobileMenu({ open, onNavigate }: { open: boolean; onNavigate: () => voi
           </ul>
         </div>
 
-        <Link href="/stays" onClick={onNavigate} className={buttonClasses("primary", "lg", "mt-6 w-full")}>
+        <div className="mt-6 grid grid-cols-2 gap-3">
+          <a href={siteConfig.contact.phoneHref} className={buttonClasses("outline-light", "md")}>
+            <Phone className="size-4" aria-hidden />
+            Call us
+          </a>
+          <a
+            href={whatsappHref(GENERAL_WHATSAPP_MESSAGE)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClasses("secondary", "md")}
+          >
+            <MessageCircle className="size-4" aria-hidden />
+            WhatsApp
+          </a>
+        </div>
+        <Link href="/stays" onClick={onNavigate} className={buttonClasses("primary", "lg", "mt-3 w-full")}>
           Book Now
         </Link>
       </nav>

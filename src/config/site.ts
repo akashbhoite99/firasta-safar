@@ -1,12 +1,14 @@
 /**
  * Site-wide brand and contact settings.
- * Contact details and social URLs below are placeholders: replace them with the real ones before launch.
+ * The phone and WhatsApp numbers are real (from PACKAGES_ADDENDUM.md). The email, address and social
+ * URLs are still placeholders: replace them before launch. Never hardcode the number in components.
  */
+const PHONE_DIGITS = "919546035333";
 export const siteConfig = {
   name: "Firasta Safar",
   tagline: "Travel Beyond Borders.",
   description:
-    "Discover and book handpicked villas, private pool villas, holiday homes and boutique resorts across India with Firasta Safar.",
+    "Handpicked villas and holiday homes across India, plus guided tour packages in India and abroad, with Firasta Safar.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   copyrightYear: 2026,
   /** Browser UI colour on mobile (Ocean Blue). Mirrors --color-ocean in globals.css. */
@@ -19,8 +21,10 @@ export const siteConfig = {
   },
   contact: {
     email: "hello@firastasafar.com",
-    phone: "+91 00000 00000",
-    phoneHref: "tel:+910000000000",
+    phone: "+91 9546035333",
+    phoneHref: `tel:+${PHONE_DIGITS}`,
+    /** WhatsApp uses the same number as calls unless the owner says otherwise */
+    whatsappNumber: PHONE_DIGITS,
     hours: "Every day, 9 am – 9 pm IST",
     address: "Mumbai, Maharashtra, India",
   },
@@ -36,10 +40,16 @@ export type NavItem = { label: string; href: string };
 
 export const mainNav: NavItem[] = [
   { label: "Explore Stays", href: "/stays" },
+  { label: "Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
   { label: "Collections", href: "/collections" },
   { label: "Experiences", href: "/experiences" },
 ];
+
+/** wa.me link that opens WhatsApp with a message already written */
+export function whatsappHref(message: string) {
+  return `https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent(message)}`;
+}
 
 export const accountNav: NavItem[] = [
   { label: "My account", href: "/account" },

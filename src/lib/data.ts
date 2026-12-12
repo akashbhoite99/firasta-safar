@@ -6,13 +6,30 @@ import { blockedDates } from "@/data/availability";
 import { collections } from "@/data/collections";
 import { destinations } from "@/data/destinations";
 import { experiences } from "@/data/experiences";
+import { packages } from "@/data/packages";
 import { weekendGetaways } from "@/data/getaways";
 import { properties } from "@/data/properties";
 import { testimonials } from "@/data/testimonials";
-import type { Destination, Property, WeekendGetaway } from "@/data/types";
+import type { Destination, Property, Region, TourPackage, WeekendGetaway } from "@/data/types";
+import { DURATION_OPTIONS, PACKAGE_THEMES, type PackageFilters } from "@/lib/package-params";
 import { AMENITY_FILTERS, PROPERTY_TYPES, countNights, type StayFilters } from "@/lib/search-params";
 
-export type DestinationWithStats = Destination & { stayCount: number; startingPrice: number | null };
+export type DestinationWithStats = Destination & {
+  stayCount: number;
+  /** Lowest nightly rate among the destination's stays */
+  startingPrice: number | null;
+  packageCount: number;
+};
+
+function withStats(d: Destination): DestinationWithStats {
+  const stays = propertiesIn(d.slug);
+  return {
+    ...d,
+    stayCount: stays.length,
+    startingPrice: lowestPrice(stays),
+    packageCount: packages.filter((p) => p.destinationSlugs.includes(d.slug)).length,
+  };
+}
 
 export type WeekendGetawayDetails = WeekendGetaway & {
   destination: Destination;
@@ -29,12 +46,7 @@ function lowestPrice(list: Property[]) {
 }
 
 export async function getFeaturedDestinations(): Promise<DestinationWithStats[]> {
-  return destinations
-    .filter((d) => d.featured)
-    .map((d) => {
-      const stays = propertiesIn(d.slug);
-      return { ...d, stayCount: stays.length, startingPrice: lowestPrice(stays) };
-    });
+  return destinations.filter((d) => d.featured).map(withStats);
 }
 
 export async function getDestinationNames(): Promise<string[]> {
@@ -77,16 +89,11 @@ export async function getTestimonials() {
 
 export async function getDestination(slug: string) {
   const destination = destinations.find((d) => d.slug === slug);
-  if (!destination) return null;
-  const stays = propertiesIn(slug);
-  return { ...destination, stayCount: stays.length, startingPrice: lowestPrice(stays) };
+  return destination ? withStats(destination) : null;
 }
 
 export async function getAllDestinations(): Promise<DestinationWithStats[]> {
-  return destinations.map((d) => {
-    const stays = propertiesIn(d.slug);
-    return { ...d, stayCount: stays.length, startingPrice: lowestPrice(stays) };
-  });
+  return destinations.map(withStats);
 }
 
 export async function getDestinationSlugs() {
@@ -168,4 +175,95 @@ export async function searchStays(filters: StayFilters, scope: StaySearchScope =
 
 export async function getPopularDestinationLinks(limit = 6) {
   return destinations.slice(0, limit).map((d) => ({ label: d.name, href: `/destinations/${d.slug}` }));
+}
+
+/* ---------- Tour packages ---------- */
+
+function packageRegion(pkg: TourPackage): Region {
+  const regions = pkg.destinationSlugs.map((slug) => destinations.find((d) => d.slug === slug)?.region);
+  return regions.includes("international") ? "international" : "india";
+}
+
+export type PackageWithDestinations = TourPackage & { region: Region; destinationNames: string[] };
+
+function withDestinations(pkg: TourPackage): PackageWithDestinations {
+  return {
+    ...pkg,
+    region: packageRegion(pkg),
+    destinationNames: pkg.destinationSlugs.flatMap((slug) => destinations.find((d) => d.slug === slug)?.name ?? []),
+  };
+}
+
+export async function getFeaturedPackages(limit = 4): Promise<PackageWithDestinations[]> {
+  return packages.filter((p) => p.featured).slice(0, limit).map(withDestinations);
+}
+
+export async function getPackage(slug: string): Promise<PackageWithDestinations | null> {
+  const pkg = packages.find((p) => p.slug === slug);
+  return pkg ? withDestinations(pkg) : null;
+}
+
+export async function getPackageSlugs() {
+  return packages.map((p) => p.slug);
+}
+
+export async function getPackagesForDestination(destinationSlug: string): Promise<PackageWithDestinations[]> {
+  return packages.filter((p) => p.destinationSlugs.includes(destinationSlug)).map(withDestinations);
+}
+
+/** Destinations that have at least one package, for the destination filter */
+export async function getPackageDestinations() {
+  return destinations
+    .filter((d) => packages.some((p) => p.destinationSlugs.includes(d.slug)))
+    .map((d) => ({ slug: d.slug, name: d.name, region: d.region }));
+}
+
+/** Other packages in the same destinations first, then any others */
+export async function getRelatedPackages(pkg: TourPackage, limit = 3): Promise<PackageWithDestinations[]> {
+  const others = packages.filter((p) => p.slug !== pkg.slug);
+  const sameDestination = others.filter((p) => p.destinationSlugs.some((s) => pkg.destinationSlugs.includes(s)));
+  const rest = others.filter((p) => !sameDestination.includes(p));
+  return [...sameDestination, ...rest].slice(0, limit).map(withDestinations);
+}
+
+/** Stays in the package's destinations, best rated first */
+export async function getStaysNearPackage(pkg: TourPackage, limit = 4): Promise<Property[]> {
+  return properties
+    .filter((p) => pkg.destinationSlugs.includes(p.destinationSlug))
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, limit);
+}
+
+export type PackageSearchResult = { packages: PackageWithDestinations[]; total: number };
+
+export async function searchPackages(filters: PackageFilters): Promise<PackageSearchResult> {
+  const themeLabels = PACKAGE_THEMES.filter((t) => filters.themes.includes(t.slug)).map((t) => t.label);
+  const durations = DURATION_OPTIONS.filter((d) => filters.durations.includes(d.slug));
+
+  const matches = packages.map(withDestinations).filter((p) => {
+    if (filters.destination && !p.destinationSlugs.includes(filters.destination)) return false;
+    if (filters.region && p.region !== filters.region) return false;
+    if (durations.length && !durations.some((d) => p.durationNights >= d.min && p.durationNights <= d.max)) return false;
+    if (filters.minPrice !== null && p.priceFrom < filters.minPrice) return false;
+    if (filters.maxPrice !== null && p.priceFrom > filters.maxPrice) return false;
+    if (themeLabels.length && !themeLabels.some((t) => p.themes.includes(t))) return false;
+    return true;
+  });
+
+  const sorted = matches.sort((a, b) => {
+    switch (filters.sort) {
+      case "price-asc":
+        return a.priceFrom - b.priceFrom;
+      case "price-desc":
+        return b.priceFrom - a.priceFrom;
+      case "duration-asc":
+        return a.durationNights - b.durationNights || a.priceFrom - b.priceFrom;
+      case "duration-desc":
+        return b.durationNights - a.durationNights || a.priceFrom - b.priceFrom;
+      default:
+        return Number(b.featured) - Number(a.featured);
+    }
+  });
+
+  return { packages: sorted, total: sorted.length };
 }

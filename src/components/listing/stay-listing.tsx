@@ -69,14 +69,9 @@ export async function StayListing({ searchParams, basePath, scope = {}, scopeLab
               {dateNote && <span className="block text-sm font-medium text-charcoal/70 sm:text-base">{dateNote.trim()}</span>}
             </h2>
             <div className="flex flex-wrap items-center gap-2">
-              <MobileFilters
-                filters={filters}
-                basePath={basePath}
-                showLocation={showLocation}
-                activeCount={activeCount}
-                total={result.total}
-                clearHref={clearHref}
-              />
+              <MobileFilters activeCount={activeCount} total={result.total} clearHref={clearHref}>
+                <FilterPanel filters={filters} basePath={basePath} showLocation={showLocation} />
+              </MobileFilters>
               <SortSelect filters={filters} basePath={basePath} />
               <ViewToggle filters={filters} basePath={basePath} />
             </div>

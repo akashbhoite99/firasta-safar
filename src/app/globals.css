@@ -68,3 +68,10 @@
     display: none;
   }
 }
+
+/* Leave room above the fixed "Enquire Now" bar on package pages (phones and tablets) */
+@media (width < 64rem) {
+  body:has([data-enquiry-bar]) {
+    padding-bottom: 5rem;
+  }
+}

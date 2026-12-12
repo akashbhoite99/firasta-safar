@@ -58,6 +58,22 @@ export const photos = {
   waterfall: unsplash("1433086966358-54859d0ed716"),
   coastalDusk: unsplash("1561501900-3701fa6a0864"),
 
+  // Package destinations (photos of the places, not of specific hotels)
+  dalLakeHouseboats: unsplash("1595815771614-ade9d652a65d"),
+  kashmirMeadow: unsplash("1598091383021-15ddea10925d"),
+  kashmirValleyTown: unsplash("1597074866923-dc0589150358"),
+  islandBeachPalm: unsplash("1586500036706-41963de24d8b"),
+  rockyIslandShore: unsplash("1609766418204-94aae0ecfdfc"),
+  tropicalIsland: unsplash("1544550581-1bcabf842b77"),
+  haLongBay: unsplash("1528127269322-539801943592"),
+  vietnamGoldenBridge: unsplash("1559592413-7cec4d0cae2b"),
+  baliTemple: unsplash("1537996194471-e657df975ab4"),
+  baliRiceTerraces: unsplash("1555400038-63f5ba517a47"),
+  thaiLongtailBoats: unsplash("1552465011-b4e21bf6e79a"),
+  thaiTemple: unsplash("1528181304800-259b08848526"),
+  dubaiSkyline: unsplash("1512453979798-5ea266f8880c"),
+  dubaiSailHotel: unsplash("1518684079-3c830dcef090"),
+
   // Experiences and people
   privateDining: unsplash("1414235077428-338989a2e8c0"),
   localRestaurant: unsplash("1517248135467-4c7edcad34c4"),

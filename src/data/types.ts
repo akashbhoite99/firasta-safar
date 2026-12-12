@@ -62,10 +62,16 @@ export type BlockedDateRange = {
   end: string;
 };
 
+export type Region = "india" | "international";
+
 export type Destination = {
   slug: string;
   name: string;
+  /** State for Indian destinations; country or area for international ones */
   state: string;
+  region: Region;
+  /** Firasta Safar sells tour packages here (shows the packages section, or "coming soon") */
+  offersPackages: boolean;
   tagline: string;
   description: string;
   image: ImageAsset;
@@ -113,4 +119,72 @@ export type Testimonial = {
   quote: string;
   propertySlug: string;
   stayMonth: string;
+};
+
+export type PackageTheme = "Family" | "Honeymoon" | "Group" | "Adventure";
+
+export type ItineraryDay = {
+  day: number;
+  title: string;
+  description: string;
+  /** Where the night is spent, if known */
+  stay?: string;
+};
+
+/**
+ * A guided tour package, sold by enquiry (not by nightly availability).
+ * Only facts supplied by the owner go here: leave a field empty rather than guess.
+ * Mirrors a future Supabase `packages` table so the admin area can edit every field.
+ */
+export type TourPackage = {
+  id: string;
+  slug: string;
+  title: string;
+  /** Destination slugs this package belongs to (for destination pages and filters) */
+  destinationSlugs: string[];
+  /** Places visited, in order, as shown to travellers */
+  places: string[];
+  durationNights: number;
+  durationDays: number;
+  themes: PackageTheme[];
+  /** Extra descriptive tags that aren't filterable themes, e.g. "Offbeat" */
+  tags: string[];
+  summary: string;
+  /** Starting price in INR, before GST */
+  priceFrom: number;
+  /** "per person", or null while the owner hasn't confirmed the price basis */
+  priceUnit: "per person" | null;
+  gstExtra: boolean;
+  highlights: string[];
+  inclusions: string[];
+  exclusions: string[];
+  /** Things the owner hasn't confirmed yet; shown as "Ask us" rather than guessed */
+  askUs: string[];
+  itinerary: ItineraryDay[];
+  hotels: string[];
+  notes: string[];
+  /** Best season, if the owner gave one */
+  season: string | null;
+  /** Shows a "Limited slots" badge. Only set to true when the owner confirms it is true. */
+  limitedSlots: boolean;
+  images: ImageAsset[];
+  featured: boolean;
+};
+
+/** Package enquiry as stored. Mirrors a future Supabase `enquiries` table. */
+export type Enquiry = {
+  id: string;
+  createdAt: string; // ISO timestamp
+  /** Package slug, or null for a general or destination enquiry */
+  packageSlug: string | null;
+  /** What the enquiry is about, e.g. the package title or "Bali" */
+  subject: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  travelMonth: string;
+  adults: number;
+  children: number;
+  message: string;
+  status: "new" | "contacted" | "closed";
 };

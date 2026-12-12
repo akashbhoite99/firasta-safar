@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Clock, Mail, MapPin, Phone } from "lucide-react";
-import { siteConfig } from "@/config/site";
+import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { siteConfig, whatsappHref } from "@/config/site";
+import { GENERAL_WHATSAPP_MESSAGE } from "@/lib/enquiry";
 import { getPopularDestinationLinks } from "@/lib/data";
 import { Container } from "@/components/ui/container";
 import { FacebookIcon, InstagramIcon, XIcon, YoutubeIcon } from "@/components/ui/social-icons";
@@ -9,9 +10,11 @@ import { NewsletterForm } from "./newsletter-form";
 
 const exploreLinks = [
   { label: "Explore Stays", href: "/stays" },
+  { label: "Tour Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
   { label: "Collections", href: "/collections" },
   { label: "Experiences", href: "/experiences" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 const companyLinks = [
@@ -87,6 +90,12 @@ export async function Footer() {
               <Phone className="mt-0.5 size-4 shrink-0 text-sunshine" aria-hidden />
               <a href={siteConfig.contact.phoneHref} className="hover:underline">
                 {siteConfig.contact.phone}
+              </a>
+            </li>
+            <li className="flex gap-3">
+              <MessageCircle className="mt-0.5 size-4 shrink-0 text-sunshine" aria-hidden />
+              <a href={whatsappHref(GENERAL_WHATSAPP_MESSAGE)} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                WhatsApp us
               </a>
             </li>
             <li className="flex gap-3">

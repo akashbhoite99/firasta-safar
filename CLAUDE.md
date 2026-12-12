@@ -5,6 +5,7 @@
 ## Workflow
 
 - Read `PROJECT_BRIEF.md` before every task.
+- Also read PACKAGES_ADDENDUM.md. It extends PROJECT_BRIEF.md and wins where they conflict.
 - Build only the phase I ask for, then run `npm run build`, summarize what was done, and stop.
 - Do not add new dependencies without asking me.
 
