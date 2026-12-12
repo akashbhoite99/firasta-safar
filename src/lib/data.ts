@@ -49,8 +49,20 @@ export async function getFeaturedDestinations(): Promise<DestinationWithStats[]>
   return destinations.filter((d) => d.featured).map(withStats);
 }
 
+/** Names for the stay search suggestions: only destinations that actually have stays */
 export async function getDestinationNames(): Promise<string[]> {
-  return destinations.map((d) => d.name);
+  return destinations.filter((d) => propertiesIn(d.slug).length > 0).map((d) => d.name);
+}
+
+/**
+ * A destination with no stays whose name matches a stay search, e.g. "Bali",
+ * so /stays can point to its packages instead of "no matches".
+ */
+export async function findStaylessDestination(query: string) {
+  const q = query.trim().toLowerCase();
+  if (!q) return null;
+  const match = destinations.find((d) => d.name.toLowerCase() === q || d.slug.replace(/-/g, " ") === q);
+  return match && propertiesIn(match.slug).length === 0 ? match : null;
 }
 
 export async function getFeaturedProperties(limit = 8): Promise<Property[]> {

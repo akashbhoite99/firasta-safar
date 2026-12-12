@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SearchX } from "lucide-react";
-import { searchStays, type StaySearchScope } from "@/lib/data";
+import { findStaylessDestination, searchStays, type StaySearchScope } from "@/lib/data";
 import {
   PAGE_SIZE,
   activeFilterCount,
@@ -34,7 +34,10 @@ type Props = {
  */
 export async function StayListing({ searchParams, basePath, scope = {}, scopeLabel }: Props) {
   const filters = parseStayFilters(await searchParams);
-  const result = await searchStays(filters, scope);
+  const [result, stayless] = await Promise.all([
+    searchStays(filters, scope),
+    scope.destinationSlug ? null : findStaylessDestination(filters.location),
+  ]);
   const showLocation = !scope.destinationSlug;
   const clearHref = stayFiltersHref(basePath, parseStayFilters({ view: filters.view }));
   const activeCount = activeFilterCount(filters, { ignoreLocation: !showLocation });
@@ -84,7 +87,11 @@ export async function StayListing({ searchParams, basePath, scope = {}, scopeLab
 
           <PendingFade>
             {result.total === 0 ? (
-              <EmptyState noStaysInScope={result.scopeTotal === 0} clearHref={clearHref} scopeLabel={scopeLabel} />
+              stayless ? (
+                <NoStaysHere name={stayless.name} slug={stayless.slug} offersPackages={stayless.offersPackages} clearHref={clearHref} />
+              ) : (
+                <EmptyState noStaysInScope={result.scopeTotal === 0} clearHref={clearHref} scopeLabel={scopeLabel} />
+              )
             ) : filters.view === "map" ? (
               <MapView
                 stays={result.allMatches.map((p) => ({
@@ -134,6 +141,43 @@ export async function StayListing({ searchParams, basePath, scope = {}, scopeLab
         </section>
       </div>
     </ListingProvider>
+  );
+}
+
+/** Search for a place where we only sell tour packages, e.g. Bali */
+function NoStaysHere({
+  name,
+  slug,
+  offersPackages,
+  clearHref,
+}: {
+  name: string;
+  slug: string;
+  offersPackages: boolean;
+  clearHref: string;
+}) {
+  return (
+    <div className="flex flex-col items-center rounded-card bg-surface px-6 py-16 text-center">
+      <span className="flex size-14 items-center justify-center rounded-full bg-ocean/10 text-ocean">
+        <SearchX className="size-7" aria-hidden />
+      </span>
+      <h3 className="mt-5 text-xl font-bold text-ocean-deep">We don&apos;t list stays in {name}</h3>
+      <p className="mt-2 max-w-md text-charcoal/70">
+        {offersPackages
+          ? `For ${name}, we offer tour packages and custom trips planned by our team.`
+          : "Explore stays in our other destinations instead."}
+      </p>
+      <div className="mt-6 flex flex-wrap justify-center gap-3">
+        {offersPackages && (
+          <Link href={`/destinations/${slug}`} className={buttonClasses("brand", "md")}>
+            See {name} tour packages
+          </Link>
+        )}
+        <Link href={clearHref} scroll={false} replace className={buttonClasses("outline", "md")}>
+          Explore all stays
+        </Link>
+      </div>
+    </div>
   );
 }
 
