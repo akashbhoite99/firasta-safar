@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Compass, Home, IndianRupee, MessageCircle, Phone, ShieldCheck } from "lucide-react";
-import type { ReactNode } from "react";
 import { siteConfig, whatsappHref } from "@/config/site";
 import { getDestinationNames } from "@/lib/data";
 import { GENERAL_WHATSAPP_MESSAGE } from "@/lib/enquiry";
@@ -11,7 +10,7 @@ import { PageBanner } from "@/components/listing/page-banner";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: `${siteConfig.name}: villa stays across India and tour packages to India, Vietnam, Bali, Thailand and Dubai. ${siteConfig.tagline}`,
+  description: `${siteConfig.legalName}, founded by ${siteConfig.founder}: villa stays across India and tour packages to India, Vietnam, Bali, Thailand and Dubai. ${siteConfig.tagline}`,
   alternates: { canonical: "/about" },
   openGraph: { title: `About ${siteConfig.name}`, description: siteConfig.tagline },
 };
@@ -64,7 +63,7 @@ export default async function AboutPage() {
       <PageBanner
         eyebrow="About us"
         title={siteConfig.tagline}
-        description="We help you find a place to stay and plan the trip around it, in India and beyond."
+        description={`${siteConfig.legalName}, founded by ${siteConfig.founder}. We help you find a place to stay and plan the trip around it, in India and beyond.`}
         crumbs={[{ label: "Home", href: "/" }, { label: "About Us" }]}
       />
 
@@ -73,20 +72,47 @@ export default async function AboutPage() {
           <h2 id="story" className="text-2xl font-bold text-ocean-deep sm:text-3xl">
             Our story
           </h2>
-          <Placeholder>
-            Tell visitors how {siteConfig.name} started: who founded it, when and where, and why. Two or three short
-            paragraphs work best.
-          </Placeholder>
+          <div className="mt-4 space-y-4 text-lg leading-relaxed text-charcoal/85">
+            <p>
+              {siteConfig.legalName} was founded by <strong className="text-charcoal">{siteConfig.founder}</strong> with
+              one simple aim: to give everyone who dreams of travelling beyond borders the best experience possible,
+              from the first question to the journey home.
+            </p>
+            <p>
+              Planning a holiday shouldn&apos;t feel like guesswork. So we bring the two things a good trip needs into
+              one place: a comfortable stay you&apos;ll look forward to returning to each evening, and a well-planned
+              itinerary for the days in between.
+            </p>
+            <p>
+              Whether it&apos;s a weekend villa in the Sahyadris or a week exploring Bali, our team talks it through
+              with you and shapes the trip around the way you like to travel.
+            </p>
+          </div>
         </section>
         <section aria-labelledby="mission">
           <h2 id="mission" className="text-2xl font-bold text-ocean-deep sm:text-3xl">
             Our mission
           </h2>
           <p className="mt-4 font-heading text-xl font-semibold text-nature">{siteConfig.tagline}</p>
-          <Placeholder>
-            Describe what &ldquo;Travel Beyond Borders&rdquo; means to you: the kind of trips you want to make possible
-            and how you want travellers to feel.
-          </Placeholder>
+          <div className="mt-4 space-y-4 text-lg leading-relaxed text-charcoal/85">
+            <p>
+              For us, travelling beyond borders means more than crossing a map. It means stepping past the usual
+              itinerary, past the stress of planning, and into the moments that make a trip worth remembering.
+            </p>
+            <p>Our mission is to make that kind of travel easy and honest:</p>
+            <ul className="space-y-2 text-base">
+              {[
+                "Clear starting prices, with your full quote confirmed before anything is final",
+                "Real people to talk to, on call or WhatsApp",
+                "Stays and tours planned around you, not a one-size-fits-all package",
+              ].map((point) => (
+                <li key={point} className="flex gap-3">
+                  <span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-adventure" aria-hidden />
+                  {point}
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       </Container>
 
@@ -161,14 +187,4 @@ export default async function AboutPage() {
 
 function listJoin(items: string[]) {
   return items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
-}
-
-/** Clearly marked text for the owner to replace before launch */
-function Placeholder({ children }: { children: ReactNode }) {
-  return (
-    <div className="mt-4 rounded-2xl border-2 border-dashed border-sunshine bg-sunshine/10 p-5">
-      <p className="text-xs font-bold uppercase tracking-[0.15em] text-charcoal">Placeholder: replace this text</p>
-      <p className="mt-2 text-charcoal/75">{children}</p>
-    </div>
-  );
 }

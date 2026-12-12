@@ -13,7 +13,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Header />
-      <main id="main-content" className="flex-1 pt-16 sm:pt-18">
+      <main id="main-content" className="flex-1 pt-18 sm:pt-20">
         {children}
       </main>
       <Footer />

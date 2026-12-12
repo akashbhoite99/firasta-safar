@@ -13,7 +13,7 @@ export function Hero({
   packageDestinations: { slug: string; name: string; region: Region }[];
 }) {
   return (
-    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[640px] items-center sm:min-h-[720px] lg:min-h-[calc(88vh-4.5rem)]">
+    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[640px] items-center sm:min-h-[720px] lg:min-h-[calc(88vh-5rem)]">
       <Image
         src={photos.modernPoolVilla}
         alt="Modern villa with a private pool under a clear blue sky"

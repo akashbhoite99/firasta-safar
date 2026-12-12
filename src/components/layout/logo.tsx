@@ -3,48 +3,52 @@ import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
+const { src, width, height, artwork } = siteConfig.logo;
+const pct = (n: number, of: number) => `${(n / of) * 100}%`;
+
 /**
- * Official Firasta Safar logo, always shown unmodified from public/brand/ and always on a light surface.
- *
- * The current file has a white wordmark, which would vanish on white. Until the official dark-text version
- * (siteConfig.logo.onLightSrc) is supplied, the logo sits in a small Charcoal badge instead, so every part of
- * it stays visible. Once that file is set, the logo shows directly on white, and on dark sections (`onDark`)
- * inside a white rounded container.
+ * Official Firasta Safar logo (black-text, horizontal version), shown unmodified from public/brand/.
+ * It always sits on a light surface: directly on white, or in a white rounded container on dark sections
+ * (`onDark`, e.g. the footer). The file has empty space around the artwork, so the frame crops to the artwork
+ * without changing the file.
  */
 export function Logo({
   className,
-  size = "md",
+  size: scale = "md",
   onDark = false,
 }: {
   className?: string;
   size?: "sm" | "md" | "lg";
-  /** Set when the surrounding section is blue or dark, e.g. the footer */
+  /** Set when the surrounding section is blue or dark */
   onDark?: boolean;
 }) {
-  const heights = { sm: "h-8", md: "h-9 sm:h-10", lg: "h-12 sm:h-14" };
-  const lightSrc = siteConfig.logo.onLightSrc;
+  const heights = { sm: "h-9", md: "h-10 sm:h-12", lg: "h-14" };
 
   return (
     <Link
       href="/"
       aria-label={`${siteConfig.name} home`}
-      className={cn(
-        "inline-flex shrink-0 items-center",
-        lightSrc
-          ? onDark && "rounded-xl bg-white px-3 py-2 shadow-sm"
-          : "rounded-xl bg-charcoal px-2.5 py-1.5",
-        className,
-      )}
+      className={cn("inline-flex shrink-0", onDark && "rounded-2xl bg-white p-3 shadow-sm", className)}
     >
-      <Image
-        src={lightSrc ?? siteConfig.logo.src}
-        alt={siteConfig.name}
-        width={siteConfig.logo.width}
-        height={siteConfig.logo.height}
-        unoptimized
-        loading="eager"
-        className={cn("w-auto", heights[size])}
-      />
+      <span
+        className={cn("relative block overflow-hidden", heights[scale])}
+        style={{ aspectRatio: `${artwork.width} / ${artwork.height}` }}
+      >
+        <Image
+          src={src}
+          alt={siteConfig.name}
+          width={width}
+          height={height}
+          unoptimized
+          loading="eager"
+          className="absolute max-w-none"
+          style={{
+            width: pct(width, artwork.width),
+            left: `-${pct(artwork.x, artwork.width)}`,
+            top: `-${pct(artwork.y, artwork.height)}`,
+          }}
+        />
+      </span>
     </Link>
   );
 }

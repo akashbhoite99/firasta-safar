@@ -119,7 +119,7 @@ export async function Footer() {
       <div className="border-t border-white/15">
         <Container className="flex flex-col gap-3 py-6 text-sm text-white/75 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {siteConfig.copyrightYear} {siteConfig.name}. All rights reserved.
+            © {siteConfig.copyrightYear} {siteConfig.legalName} All rights reserved.
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legalLinks.map((link) => (

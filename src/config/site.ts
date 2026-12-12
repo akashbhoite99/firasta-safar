@@ -6,6 +6,8 @@
 const PHONE_DIGITS = "919546035333";
 export const siteConfig = {
   name: "Firasta Safar",
+  legalName: "Firasta Safar Pvt. Ltd.",
+  founder: "Munna Shaikh",
   tagline: "Travel Beyond Borders.",
   description:
     "Handpicked villas and holiday homes across India, plus guided tour packages in India and abroad, with Firasta Safar.",
@@ -13,17 +15,16 @@ export const siteConfig = {
   copyrightYear: 2026,
   /** Browser UI colour on mobile (Ocean Blue). Mirrors --color-ocean in globals.css. */
   themeColor: "#307995",
+  /** Official logo files in public/brand/. Never modify them. */
   logo: {
-    // Official logo: white wordmark, designed for dark backgrounds. Do not modify the file.
-    src: "/brand/firasta-safar-logo.svg",
+    /** Black-text, horizontal version: the one the site uses, always on a white or light background */
+    src: "/brand/firasta-safar-black-logo-copy.svg",
     width: 1080,
     height: 449,
-    /**
-     * Official dark-text version for white backgrounds, to be supplied by the brand owner.
-     * Until it exists, the logo above is shown inside a small Charcoal badge so its white text stays visible.
-     * When the file is added to public/brand/, set its path (and size, if different) here.
-     */
-    onLightSrc: null as string | null,
+    /** Where the artwork sits inside the file, which has empty space around it; the site trims that space on display */
+    artwork: { x: 95, y: 89, width: 890, height: 271 },
+    /** White-text, horizontal version, for dark backgrounds only (not used at the moment) */
+    whiteTextSrc: "/brand/firasta-safar-logo.svg",
   },
   contact: {
     email: "hello@firastasafar.com",

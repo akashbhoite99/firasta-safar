@@ -36,7 +36,7 @@ export function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgb(0_0_0/0.08)]">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
         <Logo />
 
         <nav aria-label="Main" className="hidden lg:block">
@@ -158,7 +158,7 @@ function MobileMenu({ open, pathname, onNavigate }: { open: boolean; pathname: s
     <div
       id="mobile-menu"
       hidden={!open}
-      className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto border-t border-line bg-white sm:top-18 lg:hidden"
+      className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto border-t border-line bg-white sm:top-20 lg:hidden"
     >
       <nav aria-label="Mobile" className="flex min-h-full flex-col px-4 pb-8 pt-2 sm:px-6">
         <ul className="divide-y divide-line">

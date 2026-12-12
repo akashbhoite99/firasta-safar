@@ -114,7 +114,7 @@ Supporting Colours:
 - Use the original logo in the website header and footer.
 - The header is white with a subtle shadow, so the logo's blue square never blends into it.
 - The logo always sits on a light background. Wherever a section is blue or dark (footer, mobile menu, banners), place the logo inside a white rounded container.
-- The current logo file has a white wordmark. A dark-text version for light backgrounds is to be supplied by the brand owner; until then the logo is shown inside a small Charcoal badge so every part of it stays visible.
+- The site uses the official black-text logo, `public/brand/firasta-safar-black-logo-copy.svg`. The white-text version (`firasta-safar-logo.svg`) is only for dark backgrounds and is not currently used.
 - Create a suitable responsive logo treatment for mobile navigation.
 - If the logo file is not present in the project, create a placeholder and clearly identify where the original logo should be added.
 - Do not use a generic travel icon as a replacement for the official logo.
