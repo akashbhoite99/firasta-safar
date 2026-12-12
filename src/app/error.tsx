@@ -12,7 +12,7 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="bg-ocean">
+      <div className="bg-white shadow-sm">
         <div className="mx-auto flex h-20 max-w-7xl items-center px-4 sm:px-6 lg:px-8">
           <Logo />
         </div>

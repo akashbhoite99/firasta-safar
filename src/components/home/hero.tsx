@@ -13,7 +13,7 @@ export function Hero({
   packageDestinations: { slug: string; name: string; region: Region }[];
 }) {
   return (
-    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[640px] items-center sm:min-h-[720px] lg:min-h-[88vh]">
+    <section aria-labelledby="hero-heading" className="relative isolate flex min-h-[640px] items-center sm:min-h-[720px] lg:min-h-[calc(88vh-4.5rem)]">
       <Image
         src={photos.modernPoolVilla}
         alt="Modern villa with a private pool under a clear blue sky"
@@ -25,7 +25,7 @@ export function Hero({
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-b from-ocean-deep/70 via-ocean-deep/45 to-ocean-deep/80" aria-hidden />
 
-      <Container className="pb-16 pt-32 sm:pt-36">
+      <Container className="py-16 sm:py-20">
         <div className="max-w-3xl">
           <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 font-heading text-sm font-semibold text-white ring-1 ring-white/25 backdrop-blur-sm">
             <span className="size-2 rounded-full bg-sunshine" aria-hidden />

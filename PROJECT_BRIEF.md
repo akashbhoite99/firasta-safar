@@ -85,7 +85,7 @@ Supporting Colours:
 
 ## Colour Usage Guidelines
 
-1. Ocean Blue (`#307995`) – Main brand colour. Use for primary headings, navigation accents, links, selected states and footer backgrounds.
+1. Ocean Blue (`#307995`) – Main brand colour. Use for primary headings, navigation accents (hover and active links), links, selected states and footer backgrounds. Do not use it as the header background.
 2. Nature Green (`#047052`) – Supporting brand colour. Use for secondary buttons, nature-related content, success states and selected highlights.
 3. Sunshine Yellow (`#D09A21`) – Accent colour. Use sparingly for promotional highlights, badges, icons and special offers.
 4. Adventure Red (`#C53925`) – Action colour. Use for primary CTAs, enquiry actions and important promotional elements.
@@ -112,6 +112,9 @@ Supporting Colours:
 - Preserve the original logo design, proportions, colours and typography.
 - Do not recreate, distort, recolour or modify the logo.
 - Use the original logo in the website header and footer.
+- The header is white with a subtle shadow, so the logo's blue square never blends into it.
+- The logo always sits on a light background. Wherever a section is blue or dark (footer, mobile menu, banners), place the logo inside a white rounded container.
+- The current logo file has a white wordmark. A dark-text version for light backgrounds is to be supplied by the brand owner; until then the logo is shown inside a small Charcoal badge so every part of it stays visible.
 - Create a suitable responsive logo treatment for mobile navigation.
 - If the logo file is not present in the project, create a placeholder and clearly identify where the original logo should be added.
 - Do not use a generic travel icon as a replacement for the official logo.
@@ -164,21 +167,21 @@ Create a visually impressive homepage with the following sections.
 
 ## A. Navigation Bar
 
-Create a premium sticky navigation bar.
+Create a premium sticky navigation bar with a white background and a subtle shadow. Links are Charcoal, with Ocean Blue for hover and the active page. Every item stays on one line.
 
 Include:
 
-- Official Firasta Safar logo
+- Official Firasta Safar logo (on a light background, see Logo Guidelines)
 - Explore Stays
+- Packages
 - Destinations
-- Collections
-- Experiences
+- About Us
 - List Your Property
 - Login / Sign Up
 - Profile menu
 - Enquire Now CTA (Adventure Red)
 
-The navigation should be responsive and include a mobile menu.
+The navigation should be responsive and include a mobile menu. Do not show the phone number in the header or mobile menu; it appears in the footer and on enquiry pages. Collections and Experiences are not in the menu, but their pages stay available.
 
 ## B. Hero Section
 

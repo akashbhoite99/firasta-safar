@@ -18,6 +18,12 @@ export const siteConfig = {
     src: "/brand/firasta-safar-logo.svg",
     width: 1080,
     height: 449,
+    /**
+     * Official dark-text version for white backgrounds, to be supplied by the brand owner.
+     * Until it exists, the logo above is shown inside a small Charcoal badge so its white text stays visible.
+     * When the file is added to public/brand/, set its path (and size, if different) here.
+     */
+    onLightSrc: null as string | null,
   },
   contact: {
     email: "hello@firastasafar.com",
@@ -42,8 +48,7 @@ export const mainNav: NavItem[] = [
   { label: "Explore Stays", href: "/stays" },
   { label: "Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
-  { label: "Collections", href: "/collections" },
-  { label: "Experiences", href: "/experiences" },
+  { label: "About Us", href: "/about" },
 ];
 
 /** wa.me link that opens WhatsApp with a message already written */

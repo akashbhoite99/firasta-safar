@@ -1,19 +1,9 @@
 import type { ReactNode } from "react";
-import { cn } from "@/lib/utils";
 import { Footer } from "./footer";
 import { Header } from "./header";
 
-/**
- * Page frame with header and footer.
- * "transparent" lets the header float over a full-bleed hero; "solid" pads content below the fixed header.
- */
-export function SiteShell({
-  children,
-  headerVariant = "solid",
-}: {
-  children: ReactNode;
-  headerVariant?: "transparent" | "solid";
-}) {
+/** Page frame: fixed white header, content padded below it, then the footer. */
+export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
       <a
@@ -22,8 +12,8 @@ export function SiteShell({
       >
         Skip to content
       </a>
-      <Header variant={headerVariant} />
-      <main id="main-content" className={cn("flex-1", headerVariant === "solid" && "pt-18 sm:pt-20")}>
+      <Header />
+      <main id="main-content" className="flex-1 pt-16 sm:pt-18">
         {children}
       </main>
       <Footer />

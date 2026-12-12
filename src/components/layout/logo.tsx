@@ -4,15 +4,40 @@ import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 
 /**
- * Official Firasta Safar logo, used unmodified from public/brand/.
- * The file has a white wordmark, so it must sit on a dark or Ocean Blue background.
+ * Official Firasta Safar logo, always shown unmodified from public/brand/ and always on a light surface.
+ *
+ * The current file has a white wordmark, which would vanish on white. Until the official dark-text version
+ * (siteConfig.logo.onLightSrc) is supplied, the logo sits in a small Charcoal badge instead, so every part of
+ * it stays visible. Once that file is set, the logo shows directly on white, and on dark sections (`onDark`)
+ * inside a white rounded container.
  */
-export function Logo({ className, size = "md" }: { className?: string; size?: "sm" | "md" | "lg" }) {
-  const heights = { sm: "h-9", md: "h-10 sm:h-12", lg: "h-14 sm:h-16" };
+export function Logo({
+  className,
+  size = "md",
+  onDark = false,
+}: {
+  className?: string;
+  size?: "sm" | "md" | "lg";
+  /** Set when the surrounding section is blue or dark, e.g. the footer */
+  onDark?: boolean;
+}) {
+  const heights = { sm: "h-8", md: "h-9 sm:h-10", lg: "h-12 sm:h-14" };
+  const lightSrc = siteConfig.logo.onLightSrc;
+
   return (
-    <Link href="/" className={cn("inline-flex shrink-0 items-center", className)} aria-label={`${siteConfig.name} home`}>
+    <Link
+      href="/"
+      aria-label={`${siteConfig.name} home`}
+      className={cn(
+        "inline-flex shrink-0 items-center",
+        lightSrc
+          ? onDark && "rounded-xl bg-white px-3 py-2 shadow-sm"
+          : "rounded-xl bg-charcoal px-2.5 py-1.5",
+        className,
+      )}
+    >
       <Image
-        src={siteConfig.logo.src}
+        src={lightSrc ?? siteConfig.logo.src}
         alt={siteConfig.name}
         width={siteConfig.logo.width}
         height={siteConfig.logo.height}

@@ -12,8 +12,7 @@ const exploreLinks = [
   { label: "Explore Stays", href: "/stays" },
   { label: "Tour Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
-  { label: "Collections", href: "/collections" },
-  { label: "Experiences", href: "/experiences" },
+  { label: "About Us", href: "/about" },
   { label: "Contact Us", href: "/contact" },
 ];
 
@@ -58,7 +57,7 @@ export async function Footer() {
 
       <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
-          <Logo size="lg" />
+          <Logo size="lg" onDark />
           <p className="mt-5 font-heading text-xl font-semibold text-sunshine">{siteConfig.tagline}</p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-white/80">
             Handpicked villas, holiday homes and boutique resorts across India, chosen for the moments you&apos;ll remember.

@@ -1,30 +1,25 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CircleUser, Menu, MessageCircle, Phone, X } from "lucide-react";
-import { accountNav, mainNav, siteConfig, whatsappHref } from "@/config/site";
+import { CircleUser, Menu, MessageCircle, X } from "lucide-react";
+import { accountNav, mainNav, whatsappHref, type NavItem } from "@/config/site";
 import { GENERAL_WHATSAPP_MESSAGE } from "@/lib/enquiry";
 import { buttonClasses } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
-type HeaderProps = {
-  /** "transparent" floats over a hero image until the page scrolls; "solid" is always Ocean Blue. */
-  variant?: "transparent" | "solid";
-};
+const LIST_PROPERTY: NavItem = { label: "List Your Property", href: "/list-your-property" };
 
-export function Header({ variant = "solid" }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+/** Fixed white header with Charcoal links; Ocean Blue marks hover and the current section. */
+export function Header() {
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    if (variant !== "transparent") return;
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [variant]);
 
   // Lock page scroll and allow Escape to close while the mobile menu is open.
   useEffect(() => {
@@ -39,49 +34,24 @@ export function Header({ variant = "solid" }: HeaderProps) {
     };
   }, [mobileOpen]);
 
-  const solid = variant === "solid" || scrolled || mobileOpen;
-
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300",
-        solid ? "bg-ocean shadow-lg shadow-ocean-deep/20" : "bg-gradient-to-b from-charcoal/60 to-transparent",
-      )}
-    >
-      <div className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-4 px-4 sm:h-20 sm:px-6 lg:px-8">
+    <header className="fixed inset-x-0 top-0 z-50 bg-white shadow-[0_1px_12px_rgb(0_0_0/0.08)]">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-18 sm:px-6 lg:px-8">
         <Logo />
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-1">
+          <ul className="flex items-center gap-1 xl:gap-2">
             {mainNav.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="rounded-full px-3.5 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  {item.label}
-                </Link>
+                <NavLink item={item} active={isActive(pathname, item.href)} className="inline-flex" />
               </li>
             ))}
           </ul>
         </nav>
 
         <div className="flex items-center gap-2">
-          <a
-            href={siteConfig.contact.phoneHref}
-            className="inline-flex size-10 items-center justify-center gap-2 rounded-full text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white 2xl:w-auto 2xl:px-3.5"
-          >
-            <Phone className="size-4.5" aria-hidden />
-            <span className="sr-only 2xl:not-sr-only">{siteConfig.contact.phone}</span>
-            <span className="sr-only 2xl:hidden">Call us</span>
-          </a>
-          <Link
-            href="/list-your-property"
-            className="hidden rounded-full px-3.5 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/10 hover:text-white xl:inline-flex"
-          >
-            List Your Property
-          </Link>
-          <Link href="/contact" className={buttonClasses("primary", "sm", "max-sm:hidden")}>
+          <NavLink item={LIST_PROPERTY} active={isActive(pathname, LIST_PROPERTY.href)} className="hidden xl:inline-flex" />
+          <Link href="/contact" className={buttonClasses("primary", "sm", "whitespace-nowrap max-sm:hidden")}>
             Enquire Now
           </Link>
           <div className="hidden lg:block">
@@ -89,7 +59,7 @@ export function Header({ variant = "solid" }: HeaderProps) {
           </div>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-full text-white hover:bg-white/10 lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-full text-charcoal hover:bg-surface hover:text-ocean lg:hidden"
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
             onClick={() => setMobileOpen((open) => !open)}
@@ -100,8 +70,25 @@ export function Header({ variant = "solid" }: HeaderProps) {
         </div>
       </div>
 
-      <MobileMenu open={mobileOpen} onNavigate={() => setMobileOpen(false)} />
+      <MobileMenu open={mobileOpen} pathname={pathname} onNavigate={() => setMobileOpen(false)} />
     </header>
+  );
+}
+
+function NavLink({ item, active, className }: { item: NavItem; active: boolean; className?: string }) {
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "relative whitespace-nowrap px-3 py-2 text-sm font-medium transition-colors hover:text-ocean",
+        "after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-ocean after:transition-transform hover:after:scale-x-100",
+        active ? "text-ocean after:scale-x-100" : "text-charcoal after:scale-x-0",
+        className,
+      )}
+    >
+      {item.label}
+    </Link>
   );
 }
 
@@ -132,7 +119,7 @@ function ProfileMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex h-10 items-center gap-2 rounded-full border border-white/40 bg-white/10 pl-3 pr-1.5 text-white transition-colors hover:bg-white/20"
+        className="flex h-10 items-center gap-2 rounded-full border border-line bg-white pl-3 pr-1.5 text-charcoal transition-colors hover:border-ocean hover:text-ocean"
       >
         <Menu className="size-4" aria-hidden />
         <CircleUser className="size-7" strokeWidth={1.5} aria-hidden />
@@ -157,7 +144,7 @@ function ProfileMenu() {
             </Link>
           ))}
           <div className="my-2 border-t border-line" />
-          <Link role="menuitem" href="/list-your-property" onClick={close} className="block px-4 py-2.5 hover:bg-surface">
+          <Link role="menuitem" href={LIST_PROPERTY.href} onClick={close} className="block px-4 py-2.5 hover:bg-surface">
             List your property
           </Link>
         </div>
@@ -166,38 +153,50 @@ function ProfileMenu() {
   );
 }
 
-function MobileMenu({ open, onNavigate }: { open: boolean; onNavigate: () => void }) {
+function MobileMenu({ open, pathname, onNavigate }: { open: boolean; pathname: string; onNavigate: () => void }) {
   return (
     <div
       id="mobile-menu"
       hidden={!open}
-      className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto bg-ocean-deep sm:top-20 lg:hidden"
+      className="fixed inset-x-0 bottom-0 top-16 overflow-y-auto border-t border-line bg-white sm:top-18 lg:hidden"
     >
-      <nav aria-label="Mobile" className="flex min-h-full flex-col px-4 pb-8 pt-4 sm:px-6">
-        <ul className="divide-y divide-white/10">
-          {[...mainNav, { label: "List Your Property", href: "/list-your-property" }].map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} onClick={onNavigate} className="block py-4 font-heading text-lg font-semibold text-white">
-                {item.label}
-              </Link>
-            </li>
-          ))}
+      <nav aria-label="Mobile" className="flex min-h-full flex-col px-4 pb-8 pt-2 sm:px-6">
+        <ul className="divide-y divide-line">
+          {[...mainNav, LIST_PROPERTY].map((item) => {
+            const active = isActive(pathname, item.href);
+            return (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={onNavigate}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center gap-3 whitespace-nowrap py-4 font-heading text-lg font-semibold transition-colors hover:text-ocean",
+                    active ? "text-ocean" : "text-charcoal",
+                  )}
+                >
+                  {active && <span className="h-5 w-1 rounded-full bg-ocean" aria-hidden />}
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="mt-6 rounded-2xl bg-white/5 p-4">
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-sunshine">Your account</p>
+        <div className="mt-6 rounded-2xl bg-surface p-4">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-nature">Your account</p>
           <div className="grid grid-cols-2 gap-3">
-            <Link href="/login" onClick={onNavigate} className={buttonClasses("outline-light", "md")}>
+            <Link href="/login" onClick={onNavigate} className={buttonClasses("outline", "md")}>
               Log in
             </Link>
-            <Link href="/signup" onClick={onNavigate} className={buttonClasses("light", "md")}>
+            <Link href="/signup" onClick={onNavigate} className={buttonClasses("brand", "md")}>
               Sign up
             </Link>
           </div>
           <ul className="mt-4 space-y-1">
             {accountNav.map((item) => (
               <li key={item.href}>
-                <Link href={item.href} onClick={onNavigate} className="block py-2 text-white/80 hover:text-white">
+                <Link href={item.href} onClick={onNavigate} className="block py-2 text-charcoal/80 hover:text-ocean">
                   {item.label}
                 </Link>
               </li>
@@ -205,21 +204,15 @@ function MobileMenu({ open, onNavigate }: { open: boolean; onNavigate: () => voi
           </ul>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3">
-          <a href={siteConfig.contact.phoneHref} className={buttonClasses("outline-light", "md")}>
-            <Phone className="size-4" aria-hidden />
-            Call us
-          </a>
-          <a
-            href={whatsappHref(GENERAL_WHATSAPP_MESSAGE)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={buttonClasses("secondary", "md")}
-          >
-            <MessageCircle className="size-4" aria-hidden />
-            WhatsApp
-          </a>
-        </div>
+        <a
+          href={whatsappHref(GENERAL_WHATSAPP_MESSAGE)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonClasses("secondary", "md", "mt-6 w-full")}
+        >
+          <MessageCircle className="size-4" aria-hidden />
+          WhatsApp us
+        </a>
         <Link href="/contact" onClick={onNavigate} className={buttonClasses("primary", "lg", "mt-3 w-full")}>
           Enquire Now
         </Link>
