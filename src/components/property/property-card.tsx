@@ -1,15 +1,30 @@
-import Image from "next/image";
 import Link from "next/link";
-import { BedDouble, MapPin, Users } from "lucide-react";
+import { Bath, BedDouble, MapPin, Users } from "lucide-react";
 import type { Property } from "@/data/types";
 import { Rating } from "@/components/ui/rating";
 import { buttonClasses } from "@/components/ui/button";
-import { cn, formatINR } from "@/lib/utils";
+import { cn, formatINR, pluralize } from "@/lib/utils";
+import { CardGallery } from "./card-gallery";
 import { WishlistButton } from "./wishlist-button";
 
-export function PropertyCard({ property, className }: { property: Property; className?: string }) {
-  const href = `/stays/${property.slug}`;
-  const cover = property.images[0];
+type Props = {
+  property: Property;
+  className?: string;
+  /** When dates are chosen, show the total for the stay as well as the nightly rate */
+  nights?: number | null;
+  /** Query string (e.g. "?checkin=…") carried onto the property page */
+  tripQuery?: string;
+  sizes?: string;
+};
+
+export function PropertyCard({
+  property,
+  className,
+  nights,
+  tripQuery = "",
+  sizes = "(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 85vw",
+}: Props) {
+  const href = `/stays/${property.slug}${tripQuery}`;
 
   return (
     <article
@@ -19,23 +34,17 @@ export function PropertyCard({ property, className }: { property: Property; clas
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
-          src={cover.src}
-          alt={cover.alt}
-          fill
-          sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, 85vw"
-          className="object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-        <span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ocean-deep shadow-sm">
+        <CardGallery images={property.images} href={href} propertyName={property.name} sizes={sizes} />
+        <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-ocean-deep shadow-sm">
           {property.category}
         </span>
-        <WishlistButton propertyName={property.name} className="absolute right-3 top-3 z-10" />
+        <WishlistButton propertyName={property.name} className="absolute right-3 top-3 z-20" />
       </div>
 
       <div className="flex flex-1 flex-col p-5">
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-bold leading-snug text-charcoal">
-            {/* The stretched link makes the whole card clickable without nesting the heart button inside a link */}
+            {/* The stretched link makes the card body clickable without nesting buttons inside a link */}
             <Link href={href} className="after:absolute after:inset-0 focus-visible:outline-none">
               {property.name}
             </Link>
@@ -54,15 +63,26 @@ export function PropertyCard({ property, className }: { property: Property; clas
           </li>
           <li className="flex items-center gap-1.5">
             <BedDouble className="size-4 text-nature" aria-hidden />
-            {property.bedrooms} {property.bedrooms === 1 ? "bedroom" : "bedrooms"}
+            {pluralize(property.bedrooms, "bedroom")}
+          </li>
+          <li className="flex items-center gap-1.5">
+            <Bath className="size-4 text-nature" aria-hidden />
+            {pluralize(property.bathrooms, "bath")}
           </li>
         </ul>
 
         <div className="mt-auto flex items-end justify-between gap-3 border-t border-line pt-4">
-          <p className="whitespace-nowrap">
-            <span className="text-xl font-bold text-ocean-deep">{formatINR(property.pricePerNight)}</span>
-            <span className="text-sm text-charcoal/60"> / night</span>
-          </p>
+          <div>
+            <p className="whitespace-nowrap">
+              <span className="text-xl font-bold text-ocean-deep">{formatINR(property.pricePerNight)}</span>
+              <span className="text-sm text-charcoal/60"> / night</span>
+            </p>
+            {nights ? (
+              <p className="text-sm text-charcoal/70">
+                {formatINR(property.pricePerNight * nights)} for {pluralize(nights, "night")} before taxes
+              </p>
+            ) : null}
+          </div>
           <span
             aria-hidden
             className={buttonClasses("outline", "sm", "group-hover:border-ocean group-hover:bg-ocean group-hover:text-white")}

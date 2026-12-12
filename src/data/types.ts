@@ -33,6 +33,8 @@ export type Property = {
   /** Neighbourhood or village shown on cards, e.g. "Tungarli, Lonavala" */
   location: string;
   state: string;
+  /** Approximate map position (not the exact address) */
+  coordinates: { lat: number; lng: number };
   category: PropertyCategory;
   collectionSlugs: string[];
   shortDescription: string;
@@ -48,6 +50,16 @@ export type Property = {
   reviewCount: number;
   reviews: Review[];
   featured: boolean;
+};
+
+/**
+ * A period when a property can't be booked. `start` is the first booked night and `end` is the
+ * checkout day (exclusive), both ISO dates. Mirrors a future Supabase `blocked_dates` table.
+ */
+export type BlockedDateRange = {
+  propertyId: string;
+  start: string;
+  end: string;
 };
 
 export type Destination = {

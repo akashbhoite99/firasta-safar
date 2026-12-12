@@ -1,37 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CalendarDays, MapPin, Minus, Plus, Search, Users } from "lucide-react";
+import { addDays, useToday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 const MAX_ADULTS = 20;
 const MAX_CHILDREN = 10;
-
-function toISODate(date: Date) {
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 10);
-}
-
-function addDays(iso: string, days: number) {
-  const d = new Date(`${iso}T00:00:00`);
-  d.setDate(d.getDate() + days);
-  return toISODate(d);
-}
-
-const noSubscribe = () => () => {};
-
-/**
- * Today's date (YYYY-MM-DD), read only in the browser.
- * On the server it is undefined, so the prerendered page never bakes in a stale date.
- */
-function useToday() {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => toISODate(new Date()),
-    () => undefined,
-  );
-}
 
 export function SearchBar({ destinations }: { destinations: string[] }) {
   const router = useRouter();
