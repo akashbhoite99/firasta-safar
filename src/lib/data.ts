@@ -304,3 +304,18 @@ export async function searchPackages(filters: PackageFilters): Promise<PackageSe
 function byNumber(a: number, b: number) {
   return a === b ? 0 : a - b;
 }
+
+export type InterestOption = { value: string; label: string };
+
+/**
+ * Choices for "What are you interested in?" on the contact form, e.g. "package:goa-family-special".
+ * The server action turns the value back into a package or destination.
+ */
+export async function getInterestOptions(): Promise<{ packages: InterestOption[]; destinations: InterestOption[] }> {
+  return {
+    packages: packages.map((p) => ({ value: `package:${p.slug}`, label: p.title })),
+    destinations: [...destinations]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((d) => ({ value: `destination:${d.slug}`, label: d.name })),
+  };
+}

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Clock, Mail, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 import { siteConfig, whatsappHref } from "@/config/site";
+import { getInterestOptions } from "@/lib/data";
 import { GENERAL_WHATSAPP_MESSAGE } from "@/lib/enquiry";
 import { Container } from "@/components/ui/container";
 import { PageBanner } from "@/components/listing/page-banner";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const interestOptions = await getInterestOptions();
   return (
     <>
       <PageBanner
@@ -46,7 +48,7 @@ export default function ContactPage() {
           <h2 id="contact-form-heading" className="mb-5 text-2xl font-bold text-ocean-deep">
             Send an enquiry
           </h2>
-          <EnquiryForm subject="planning a trip" idPrefix="contact-enquiry" />
+          <EnquiryForm subject="planning a trip" idPrefix="contact-enquiry" interestOptions={interestOptions} />
         </section>
       </Container>
     </>

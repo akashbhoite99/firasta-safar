@@ -13,6 +13,12 @@ export const siteConfig = {
     "Handpicked villas and holiday homes across India, plus guided tour packages in India and abroad, with Firasta Safar.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   copyrightYear: 2026,
+  /**
+   * Sender of the "new lead" emails. Resend's test sender only delivers to the email address of your
+   * Resend account. After verifying your own domain in Resend, change this to e.g.
+   * "Firasta Safar <enquiries@yourdomain.com>".
+   */
+  enquiryEmailFrom: "Firasta Safar <onboarding@resend.dev>",
   /** Browser UI colour on mobile (Ocean Blue). Mirrors --color-ocean in globals.css. */
   themeColor: "#307995",
   /** Official logo files in public/brand/. Never modify them. */

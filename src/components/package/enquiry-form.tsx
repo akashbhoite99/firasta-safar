@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircle2, Loader2, MessageCircle } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, MessageCircle } from "lucide-react";
 import { submitEnquiry, type EnquiryState } from "@/app/actions/enquiry";
-import { whatsappHref } from "@/config/site";
+import { siteConfig, whatsappHref } from "@/config/site";
+import type { InterestOption } from "@/lib/data";
 import { addDays, useToday } from "@/lib/dates";
 import {
   EMPTY_ENQUIRY,
@@ -36,9 +38,10 @@ function useUpcomingMonths() {
 
 /**
  * Enquiry form for a package, destination, stay or general contact.
- * Stays ("dates" mode) ask for preferred check-in and check-out dates; others ask for a travel month. Checks the fields in the browser, then the server
- * action checks them again and stores the enquiry. On success it offers to send the same details
- * on WhatsApp, so the enquiry reaches the team even before a database is connected.
+ * Stays ("dates" mode) ask for preferred check-in and check-out dates; others ask for a travel month.
+ * The contact page passes `interestOptions` so visitors can pick a package or destination.
+ * Fields are checked in the browser, then the server action checks them again, saves the lead and
+ * emails the team. On success it also offers to send the same details on WhatsApp.
  */
 export function EnquiryForm({
   subject,
@@ -49,6 +52,7 @@ export function EnquiryForm({
   initial,
   idPrefix = "enquiry",
   onDone,
+  interestOptions,
 }: {
   /** What the enquiry is about, e.g. the package title; used in the WhatsApp message */
   subject: string;
@@ -63,6 +67,8 @@ export function EnquiryForm({
   idPrefix?: string;
   /** Shows a "Close" button on the thank-you screen (used in the dialog) */
   onDone?: () => void;
+  /** Contact page: lets the visitor choose a package or destination */
+  interestOptions?: { packages: InterestOption[]; destinations: InterestOption[] };
 }) {
   const [state, formAction, pending] = useActionState(submitEnquiry, initialState);
   const mode: EnquiryMode = propertySlug ? "dates" : "month";
@@ -91,16 +97,17 @@ export function EnquiryForm({
   }
 
   if (state.status === "success" && state.values) {
+    const about = state.subject && state.subject !== "General enquiry" ? state.subject : subject;
     return (
       <div className="text-center" role="status">
         <CheckCircle2 className="mx-auto size-12 text-nature" aria-hidden />
         <h3 className="mt-3 text-xl font-bold text-ocean-deep">Thanks, {state.values.name.trim().split(" ")[0]}!</h3>
         <p className="mt-2 text-charcoal/75">
-          We&apos;ve noted your enquiry about {subject}. For the quickest reply, send the same details to our team on
-          WhatsApp.
+          We&apos;ve received your enquiry and our team will contact you soon. Want a quicker reply? Send the same
+          details on WhatsApp.
         </p>
         <a
-          href={whatsappHref(enquiryWhatsAppMessage(subject, state.values, mode))}
+          href={whatsappHref(enquiryWhatsAppMessage(about, state.values, mode))}
           target="_blank"
           rel="noopener noreferrer"
           className={buttonClasses("secondary", "md", "mt-5 w-full")}
@@ -126,6 +133,11 @@ export function EnquiryForm({
       {packageSlug && <input type="hidden" name="packageSlug" value={packageSlug} />}
       {destinationSlug && <input type="hidden" name="destinationSlug" value={destinationSlug} />}
       {propertySlug && <input type="hidden" name="propertySlug" value={propertySlug} />}
+      {!onDone && (packageSlug || destinationSlug || propertySlug) && (
+        <p className="rounded-xl bg-surface px-3 py-2 text-sm text-charcoal/80">
+          Enquiring about: <strong className="text-charcoal">{subject.replace(/^a trip/, "A trip")}</strong>
+        </p>
+      )}
       {/* Hidden from people; bots that fill it in are ignored */}
       <div className="hidden" aria-hidden>
         <label>
@@ -177,6 +189,34 @@ export function EnquiryForm({
           />
         </Field>
       </div>
+
+      {interestOptions && (
+        <Field id={id("interest")} label="What are you interested in?" error={errors.interest}>
+          <select
+            id={id("interest")}
+            name="interest"
+            value={values.interest}
+            onChange={(e) => set("interest")(e.target.value)}
+            className={cn(field, "cursor-pointer border-line")}
+          >
+            <option value="">Not sure yet</option>
+            <optgroup label="Tour packages">
+              {interestOptions.packages.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Destinations">
+              {interestOptions.destinations.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </Field>
+      )}
 
       {mode === "month" ? (
         <>
@@ -291,6 +331,51 @@ export function EnquiryForm({
           className={cn(field, "h-auto resize-y border-line py-2")}
         />
       </Field>
+
+      <div>
+        <label htmlFor={id("consent")} className="flex cursor-pointer gap-3 text-sm leading-relaxed text-charcoal/80">
+          <input
+            id={id("consent")}
+            name="consent"
+            type="checkbox"
+            value="yes"
+            checked={values.consent === "yes"}
+            onChange={(e) => set("consent")(e.target.checked ? "yes" : "")}
+            aria-invalid={Boolean(errors.consent)}
+            aria-describedby={errors.consent ? `${id("consent")}-error` : undefined}
+            className="mt-0.5 size-4.5 shrink-0 cursor-pointer accent-ocean"
+          />
+          <span>
+            I agree that {siteConfig.name} may contact me by phone, WhatsApp or email about my enquiry, and I&apos;ve
+            read the{" "}
+            <Link href="/privacy" target="_blank" className="font-semibold text-ocean underline">
+              Privacy Policy
+            </Link>{" "}
+            and{" "}
+            <Link href="/terms" target="_blank" className="font-semibold text-ocean underline">
+              Terms
+            </Link>
+            .
+          </span>
+        </label>
+        {errors.consent && (
+          <p id={`${id("consent")}-error`} className="mt-1 text-sm font-medium text-adventure">
+            {errors.consent}
+          </p>
+        )}
+      </div>
+
+      {state.status === "error" && state.formError && !clientErrors && (
+        <p role="alert" className="flex gap-2 rounded-xl bg-adventure/10 px-3 py-2.5 text-sm font-medium text-adventure">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <span>
+            {state.formError}{" "}
+            <a href={siteConfig.contact.phoneHref} className="underline">
+              {siteConfig.contact.phone}
+            </a>
+          </span>
+        </p>
+      )}
 
       <button type="submit" disabled={pending} className={buttonClasses("primary", "lg", "w-full")}>
         {pending && <Loader2 className="size-5 animate-spin" aria-hidden />}

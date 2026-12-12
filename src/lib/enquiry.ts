@@ -15,6 +15,10 @@ export type EnquiryValues = {
   adults: string;
   children: string;
   message: string;
+  /** Contact form only: "package:<slug>", "destination:<slug>" or "" (not sure yet) */
+  interest: string;
+  /** "yes" when the consent box is ticked */
+  consent: string;
 };
 
 export type EnquiryField = keyof EnquiryValues;
@@ -30,6 +34,8 @@ export const EMPTY_ENQUIRY: EnquiryValues = {
   adults: "2",
   children: "0",
   message: "",
+  interest: "",
+  consent: "",
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -90,6 +96,8 @@ export function validateEnquiry(values: EnquiryValues, mode: EnquiryMode = "mont
 
   if (values.message.length > ENQUIRY_LIMITS.maxMessage)
     errors.message = `Please keep your message under ${ENQUIRY_LIMITS.maxMessage} characters.`;
+
+  if (values.consent !== "yes") errors.consent = "Please tick the box to agree before sending your enquiry.";
 
   return errors;
 }

@@ -201,26 +201,3 @@ export type TourPackage = {
   detailsOnEnquiry: boolean;
 };
 
-/** Package enquiry as stored. Mirrors a future Supabase `enquiries` table. */
-export type Enquiry = {
-  id: string;
-  createdAt: string; // ISO timestamp
-  /** Package slug, or null for a general, destination or stay enquiry */
-  packageSlug: string | null;
-  /** Stay (property) slug for stay enquiries */
-  propertySlug: string | null;
-  /** What the enquiry is about, e.g. the package title or "Bali" */
-  subject: string;
-  name: string;
-  phone: string;
-  email: string | null;
-  /** "YYYY-MM" or "flexible"; null when exact dates were given */
-  travelMonth: string | null;
-  /** Preferred dates for stay enquiries (not a reservation) */
-  checkin: string | null;
-  checkout: string | null;
-  adults: number;
-  children: number;
-  message: string;
-  status: "new" | "contacted" | "closed";
-};

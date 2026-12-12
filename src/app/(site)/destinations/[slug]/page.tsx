@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { Info } from "lucide-react";
+import { Info, MessageCircle, Phone } from "lucide-react";
+import { siteConfig, whatsappHref } from "@/config/site";
 import { VISA_NOTE } from "@/data/notices";
 import { getDestination, getDestinationSlugs, getPackagesForDestination } from "@/lib/data";
 import type { RawSearchParams } from "@/lib/search-params";
+import { packageWhatsAppMessage } from "@/lib/enquiry";
 import { formatINR, pluralize } from "@/lib/utils";
+import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { EnquiryForm } from "@/components/package/enquiry-form";
@@ -53,6 +56,9 @@ export default function DestinationPage({ params, searchParams }: PageProps<"/de
       </Suspense>
       <Suspense fallback={<Container className="py-10 sm:py-12"><StayListingSkeleton /></Container>}>
         <DestinationResults params={params} searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <DestinationEnquiry params={params} />
       </Suspense>
     </>
   );
@@ -115,10 +121,9 @@ async function DestinationPackages({ params }: { params: Params }) {
             ))}
           </ul>
         ) : (
-          <div className="max-w-2xl rounded-card bg-white p-6 shadow-card ring-1 ring-line/60 sm:p-8">
-            <h3 className="mb-5 text-lg font-bold text-ocean-deep">Enquire about a {destination.name} trip</h3>
-            <EnquiryForm subject={`a trip to ${destination.name}`} destinationSlug={slug} idPrefix="destination-enquiry" />
-          </div>
+          <a href="#enquire" className={buttonClasses("primary", "md")}>
+            Enquire about {destination.name}
+          </a>
         )}
       </Container>
     </section>
@@ -139,5 +144,46 @@ async function DestinationResults({ params, searchParams }: { params: Params; se
         scopeLabel={destination.name}
       />
     </Container>
+  );
+}
+
+/** Enquiry form with Call and WhatsApp, on every destination page */
+async function DestinationEnquiry({ params }: { params: Params }) {
+  const { slug } = await params;
+  const destination = await getDestination(slug);
+  if (!destination) return null;
+  const subject = `a trip to ${destination.name}`;
+
+  return (
+    <section id="enquire" aria-labelledby="destination-enquiry" className="scroll-mt-24 bg-surface py-12 sm:py-16">
+      <Container className="grid gap-10 lg:grid-cols-[1fr_1.2fr] lg:items-start">
+        <div>
+          <SectionHeading
+            id="destination-enquiry"
+            eyebrow="Plan your trip"
+            title={`Enquire about ${destination.name}`}
+            description="Tell us your dates and group, and our team will get back to you with options and a quote. Prefer to talk? Call or WhatsApp us."
+          />
+          <div className="-mt-4 flex flex-wrap gap-3">
+            <a href={siteConfig.contact.phoneHref} className={buttonClasses("outline", "md")}>
+              <Phone className="size-4" aria-hidden />
+              Call {siteConfig.contact.phone}
+            </a>
+            <a
+              href={whatsappHref(packageWhatsAppMessage(destination.name))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={buttonClasses("secondary", "md")}
+            >
+              <MessageCircle className="size-4" aria-hidden />
+              WhatsApp us
+            </a>
+          </div>
+        </div>
+        <div className="rounded-card bg-white p-6 shadow-card ring-1 ring-line/60 sm:p-8">
+          <EnquiryForm subject={subject} destinationSlug={slug} idPrefix="destination-enquiry" />
+        </div>
+      </Container>
+    </section>
   );
 }
