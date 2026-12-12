@@ -71,7 +71,7 @@ export async function sendLeadEmail(env: LeadEnv, lead: LeadInsert, leadId: stri
     headers: { Authorization: `Bearer ${env.resendApiKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: siteConfig.enquiryEmailFrom,
-      to: [env.enquiryToEmail],
+      to: env.enquiryToEmail.split(",").map((address) => address.trim()).filter(Boolean),
       subject: `New enquiry: ${lead.interest_label} · ${lead.name}`,
       text,
       html,

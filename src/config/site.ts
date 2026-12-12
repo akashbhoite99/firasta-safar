@@ -14,11 +14,10 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
   copyrightYear: 2026,
   /**
-   * Sender of the "new lead" emails. Resend's test sender only delivers to the email address of your
-   * Resend account. After verifying your own domain in Resend, change this to e.g.
-   * "Firasta Safar <enquiries@yourdomain.com>".
+   * Sender of the "new lead" emails. send.firastasafar.com is verified in Resend, so these emails can go
+   * to any inbox set in ENQUIRY_TO_EMAIL. Replies go to the guest (reply-to), not to this address.
    */
-  enquiryEmailFrom: "Firasta Safar <onboarding@resend.dev>",
+  enquiryEmailFrom: "Firasta Safar <enquiries@send.firastasafar.com>",
   /** Browser UI colour on mobile (Ocean Blue). Mirrors --color-ocean in globals.css. */
   themeColor: "#307995",
   /** Official logo files in public/brand/. Never modify them. */

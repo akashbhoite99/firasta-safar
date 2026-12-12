@@ -17,6 +17,7 @@ export type LeadEnv = {
   supabaseUrl: string;
   serviceRoleKey: string;
   resendApiKey: string | null;
+  /** One inbox, or several separated by commas */
   enquiryToEmail: string | null;
   /** Secret mixed into IP hashes; without it, IPs aren't stored and only the per-phone limit applies */
   rateLimitSalt: string | null;
