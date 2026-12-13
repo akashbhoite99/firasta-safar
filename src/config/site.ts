@@ -54,7 +54,7 @@ export const mainNav: NavItem[] = [
   { label: "Explore Stays", href: "/stays" },
   { label: "Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
-  { label: "About Us", href: "/about" },
+  { label: "About Us", href: "/about-us" },
 ];
 
 /** wa.me link that opens WhatsApp with a message already written */

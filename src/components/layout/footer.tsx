@@ -12,7 +12,7 @@ const exploreLinks = [
   { label: "Explore Stays", href: "/stays" },
   { label: "Tour Packages", href: "/packages" },
   { label: "Destinations", href: "/destinations" },
-  { label: "About Us", href: "/about" },
+  { label: "About Us", href: "/about-us" },
   { label: "Contact Us", href: "/contact" },
 ];
 

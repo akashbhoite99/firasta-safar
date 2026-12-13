@@ -11,7 +11,7 @@ import { PageBanner } from "@/components/listing/page-banner";
 export const metadata: Metadata = {
   title: "About Us",
   description: `${siteConfig.legalName}, founded by ${siteConfig.founder}: villa stays across India and tour packages to India, Vietnam, Bali, Thailand and Dubai. ${siteConfig.tagline}`,
-  alternates: { canonical: "/about" },
+  alternates: { canonical: "/about-us" },
   openGraph: { title: `About ${siteConfig.name}`, description: siteConfig.tagline },
 };
 
