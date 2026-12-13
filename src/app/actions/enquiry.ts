@@ -45,6 +45,16 @@ function pageUrlFrom(h: Headers) {
   }
 }
 
+/**
+ * An error's message plus its cause: a network failure only says "fetch failed" and keeps the useful
+ * part (DNS lookup failed, timeout, connection refused) in error.cause.
+ */
+function describeError(error: unknown): string {
+  if (!(error instanceof Error)) return String(error);
+  const cause = error.cause instanceof Error ? `${error.cause.name}: ${error.cause.message}` : error.cause ? String(error.cause) : "";
+  return cause ? `${error.name}: ${error.message} (${cause})` : `${error.name}: ${error.message}`;
+}
+
 /** First address in X-Forwarded-For (set by the host), else X-Real-IP */
 function clientIp(h: Headers) {
   return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
@@ -132,7 +142,7 @@ export async function submitEnquiry(prev: EnquiryState, formData: FormData): Pro
   try {
     leadId = await insertLead(env, lead);
   } catch (error) {
-    console.error("[leads] Could not save lead:", error instanceof Error ? error.message : error);
+    console.error("[leads] Could not save lead:", describeError(error));
     return { status: "error", errors: {}, formError: SAVE_FAILED, values, attempt };
   }
 
@@ -142,7 +152,7 @@ export async function submitEnquiry(prev: EnquiryState, formData: FormData): Pro
       await sendLeadEmail(env, lead, leadId);
       await markLeadEmail(env, leadId, { sent: true });
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = describeError(error);
       console.error(`[leads] Notification email failed for lead ${leadId}:`, message);
       await markLeadEmail(env, leadId, { error: message }).catch(() => {});
     }
